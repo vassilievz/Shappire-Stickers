@@ -21,7 +21,7 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
     captureInput: false,
     webContentsDebuggingEnabled: false,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#000000',
   },
   server: {
     androidScheme: 'https',
@@ -29,13 +29,13 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchShowDuration: 600,
-      backgroundColor: '#ffffff',
+      backgroundColor: '#000000',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
     },
     StatusBar: {
-      style: 'LIGHT',
-      backgroundColor: '#ffffff',
+      style: 'DARK',
+      backgroundColor: '#000000',
       overlaysWebView: false,
     },
     OtaKit: {

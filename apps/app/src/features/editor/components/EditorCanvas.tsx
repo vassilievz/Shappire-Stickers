@@ -193,7 +193,7 @@ export function EditorCanvas({ showSafeArea = false }: EditorCanvasProps) {
   return (
     <div
       ref={containerRef}
-      className="relative flex-1 overflow-hidden rounded-[14px] border border-line bg-surface"
+      className="relative flex-1 overflow-hidden bg-app"
       style={{ touchAction: 'none' }}
     >
       {}
@@ -236,8 +236,8 @@ export function EditorCanvas({ showSafeArea = false }: EditorCanvasProps) {
                 y={0}
                 width={CANVAS}
                 height={CANVAS}
-                stroke="rgba(255,255,255,0.16)"
-                strokeWidth={1 / viewport.zoom}
+                stroke="rgba(255,255,255,0.22)"
+                strokeWidth={1.25 / viewport.zoom}
                 listening={false}
               />
 
@@ -248,11 +248,11 @@ export function EditorCanvas({ showSafeArea = false }: EditorCanvasProps) {
                   y={16}
                   width={CANVAS - 32}
                   height={CANVAS - 32}
-                  stroke="#25D366"
+                  stroke="rgba(255,255,255,0.65)"
                   strokeWidth={1.5 / viewport.zoom}
                   dash={[6 / viewport.zoom, 4 / viewport.zoom]}
                   listening={false}
-                  opacity={0.85}
+                  opacity={0.9}
                 />
               ) : null}
 
@@ -312,7 +312,7 @@ export function EditorCanvas({ showSafeArea = false }: EditorCanvasProps) {
               {activeSnapLines.x ? (
                 <Line
                   points={[CANVAS / 2, 0, CANVAS / 2, CANVAS]}
-                  stroke="#FF4B4B"
+                  stroke="rgba(255,255,255,0.85)"
                   strokeWidth={1.5 / viewport.zoom}
                   dash={[4 / viewport.zoom, 4 / viewport.zoom]}
                   listening={false}
@@ -321,7 +321,7 @@ export function EditorCanvas({ showSafeArea = false }: EditorCanvasProps) {
               {activeSnapLines.y ? (
                 <Line
                   points={[0, CANVAS / 2, CANVAS, CANVAS / 2]}
-                  stroke="#FF4B4B"
+                  stroke="rgba(255,255,255,0.85)"
                   strokeWidth={1.5 / viewport.zoom}
                   dash={[4 / viewport.zoom, 4 / viewport.zoom]}
                   listening={false}
@@ -339,12 +339,13 @@ export function EditorCanvas({ showSafeArea = false }: EditorCanvasProps) {
                   ref={trRef}
                   rotateEnabled
                   keepRatio
-                  borderStroke="#5c7cfa"
+                  borderStroke="#ffffff"
                   borderStrokeWidth={1.5 / viewport.zoom}
-                  anchorStroke="#5c7cfa"
-                  anchorFill="#0a0b0d"
-                  anchorSize={9 / viewport.zoom}
-                  rotateAnchorOffset={22 / viewport.zoom}
+                  anchorStroke="#ffffff"
+                  anchorFill="#000000"
+                  anchorCornerRadius={99}
+                  anchorSize={10 / viewport.zoom}
+                  rotateAnchorOffset={24 / viewport.zoom}
                   boundBoxFunc={(oldBox, newBox) =>
                     newBox.width < 16 || newBox.height < 16 ? oldBox : newBox
                   }

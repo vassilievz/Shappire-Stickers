@@ -44,7 +44,7 @@ export function EditorLayersPanel() {
   const selected = new Set(selectedIds);
 
   return (
-    <ul className="flex flex-col gap-1 pb-2">
+    <ul className="flex flex-col gap-2 pb-2">
       {ordered.map((element) => (
         <LayerRow
           key={element.id}
@@ -104,16 +104,21 @@ function LayerRow({
   return (
     <li
       className={cx(
-        'flex items-center gap-2 rounded-[12px] border px-2 py-1.5 transition-colors',
-        isSelected ? 'border-focus/50 bg-surface-2' : 'border-transparent hover:bg-surface-2/60',
+        'flex items-center gap-2 rounded-[16px] border px-2.5 py-2 transition-colors',
+        isSelected ? 'border-accent bg-surface-2' : 'border-line bg-surface hover:bg-surface-2/60',
       )}
     >
       <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-surface-3 text-ink-soft">
+        <span
+          className={cx(
+            'flex size-9 shrink-0 items-center justify-center rounded-full',
+            isSelected ? 'bg-accent text-on-accent' : 'bg-surface-2 text-ink-soft',
+          )}
+        >
           <Icon className="size-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-ink">
+          <span className="block truncate text-[13.5px] font-semibold text-ink">
             {elementDisplayName(element)}
           </span>
           <span className="block text-[11px] text-ink-muted">
@@ -143,7 +148,7 @@ function LayerRow({
         <LayerIconButton label={t('editor.properties.backward')} onClick={onMoveDown}>
           <ArrowDown className="size-4" />
         </LayerIconButton>
-        <LayerIconButton label={t('editor.properties.delete')} tone="danger" onClick={onRemove}>
+        <LayerIconButton label={t('editor.properties.delete')} onClick={onRemove}>
           <Trash2 className="size-4" />
         </LayerIconButton>
       </div>
@@ -153,12 +158,10 @@ function LayerRow({
 
 function LayerIconButton({
   label,
-  tone = 'default',
   onClick,
   children,
 }: {
   label: string;
-  tone?: 'default' | 'danger';
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -168,12 +171,7 @@ function LayerIconButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={cx(
-        'flex size-8 items-center justify-center rounded-[9px] transition-colors',
-        tone === 'danger'
-          ? 'text-danger hover:bg-danger/12'
-          : 'text-ink-muted hover:bg-surface-3 hover:text-ink',
-      )}
+      className="flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-3 hover:text-ink touch-manipulation"
     >
       {children}
     </button>

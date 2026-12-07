@@ -27,40 +27,22 @@
 }
 
 :root,
+[data-theme='dark'],
 [data-theme='light'] {
-  --sh-app: #ffffff;
-  --sh-surface: #ffffff;
-  --sh-surface-2: #f2f4f7;
-  --sh-surface-3: #e6e8ec;
-  --sh-line: #e6e8ec;
-  --sh-ink: #0a0b0d;
-  --sh-ink-soft: #3d424d;
-  --sh-ink-muted: #5b616e;
-  --sh-accent: #0a0b0d;
-  --sh-on-accent: #ffffff;
-  --sh-focus: #0a0b0d;
-  --sh-danger: #1f2329;
-  --sh-success: #0a0b0d;
-  --sh-warning: #4b505c;
-  --shell-nav-height: 4rem;
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
-  --sh-app: #0a0b0d;
-  --sh-surface: #121418;
-  --sh-surface-2: #1a1d24;
-  --sh-surface-3: #242832;
+  --sh-app: #000000;
+  --sh-surface: #0e1014;
+  --sh-surface-2: #171a21;
+  --sh-surface-3: #232732;
   --sh-line: rgba(255, 255, 255, 0.1);
   --sh-ink: #ffffff;
-  --sh-ink-soft: #c7ccd6;
-  --sh-ink-muted: #8a919e;
+  --sh-ink-soft: #c9ced8;
+  --sh-ink-muted: #848b99;
   --sh-accent: #ffffff;
-  --sh-on-accent: #0a0b0d;
+  --sh-on-accent: #000000;
   --sh-focus: #ffffff;
-  --sh-danger: #e5e7eb;
+  --sh-danger: #f3f4f6;
   --sh-success: #ffffff;
-  --sh-warning: #b8bdc7;
+  --sh-warning: #c9ced8;
   --shell-nav-height: 4rem;
   color-scheme: dark;
 }
@@ -119,24 +101,16 @@ select {
 
 .checkerboard {
   background-image:
-    linear-gradient(45deg, rgba(10, 11, 13, 0.05) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(10, 11, 13, 0.05) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(10, 11, 13, 0.05) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(10, 11, 13, 0.05) 75%);
+    linear-gradient(45deg, rgba(255, 255, 255, 0.065) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.065) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.065) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.065) 75%);
   background-size: 16px 16px;
   background-position:
     0 0,
     0 8px,
     8px -8px,
     -8px 0;
-}
-
-[data-theme='dark'] .checkerboard {
-  background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
 }
 
 .no-scrollbar {

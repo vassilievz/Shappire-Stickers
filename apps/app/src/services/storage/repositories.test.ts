@@ -165,7 +165,7 @@ describe('settingsRepository', () => {
       confirmDestructiveActions: false,
     });
     const settings = await loadSettings();
-    expect(settings).toMatchObject({ theme: 'light', confirmDestructiveActions: false });
+    expect(settings).toMatchObject({ theme: 'dark', confirmDestructiveActions: false });
   });
 
   it('saneia valores inválidos e ignora campos de autoria antigos', async () => {
@@ -174,7 +174,7 @@ describe('settingsRepository', () => {
       JSON.stringify({ schemaVersion: 1, settings: { theme: 'neon', authorName: 'Ana' } }),
     );
     const settings = await loadSettings();
-    expect(settings.theme).toBe('light');
+    expect(settings.theme).toBe('dark');
     expect('authorName' in settings).toBe(false);
   });
 });

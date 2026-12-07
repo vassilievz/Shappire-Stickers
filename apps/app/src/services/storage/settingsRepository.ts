@@ -25,7 +25,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'light',
+  theme: 'dark',
   language: 'pt-BR',
   defaultPackId: null,
   showTransparencyGrid: true,
@@ -51,10 +51,7 @@ const SUPPORTED_LANGUAGES: ReadonlySet<string> = new Set([
 
 function sanitize(value: Partial<AppSettings> | null | undefined): AppSettings {
   if (!value) return { ...DEFAULT_SETTINGS };
-  const theme: ThemePreference =
-    value.theme === 'light' || value.theme === 'system' || value.theme === 'dark'
-      ? value.theme
-      : DEFAULT_SETTINGS.theme;
+  const theme: ThemePreference = 'dark';
   const language: LanguagePreference =
     value.language && SUPPORTED_LANGUAGES.has(value.language)
       ? (value.language as LanguagePreference)

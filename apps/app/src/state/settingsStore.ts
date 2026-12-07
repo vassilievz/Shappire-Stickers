@@ -24,15 +24,12 @@ interface SettingsState {
 }
 
 
-export function applyTheme(theme: AppSettings['theme']): void {
+export function applyTheme(_theme?: AppSettings['theme']): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const prefersDark =
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
-  root.dataset.theme = resolved;
+  root.dataset.theme = 'dark';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0a0b0d' : '#ffffff');
+  if (meta) meta.setAttribute('content', '#000000');
 }
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({

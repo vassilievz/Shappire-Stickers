@@ -5,17 +5,16 @@ import {
   ChevronRight,
   Globe,
   Info,
-  SunMoon,
   User,
 } from 'lucide-react';
-import { SegmentedControl, SwitchField, TextInput } from '@/shared/components/inputs';
+import { SwitchField, TextInput } from '@/shared/components/inputs';
 import { Badge } from '@/shared/components/primitives';
 import { BottomSheet } from '@/shared/components/overlays';
 import { APP_INFO } from '@/config/app';
 import { cx } from '@/shared/utils/cx';
 import { hapticSelection } from '@/services/native/haptics';
 import { useSettingsStore } from '@/state/settingsStore';
-import type { LanguagePreference, ThemePreference } from '@/services/storage/settingsRepository';
+import type { LanguagePreference } from '@/services/storage/settingsRepository';
 import { useTranslation } from '@/i18n';
 import { GroupLabel, SettingsCard } from './components/SettingsLayout';
 import { SettingsOtaSection } from './components/SettingsOtaSection';
@@ -28,12 +27,6 @@ export function SettingsPage() {
   const settings = useSettingsStore((state) => state.settings);
   const update = useSettingsStore((state) => state.update);
   const [langSheetOpen, setLangSheetOpen] = useState(false);
-
-  const themeOptions = [
-    { value: 'light', label: t('settings.themeLight') },
-    { value: 'dark', label: t('settings.themeDark') },
-    { value: 'system', label: t('settings.themeSystem') },
-  ] as const;
 
   const LANGUAGE_LIST: { value: LanguagePreference; flag: string; label: string }[] = [
     { value: 'pt-BR', flag: '🇧🇷', label: 'Português (Brasil)' },
@@ -109,20 +102,6 @@ export function SettingsPage() {
             </div>
             <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
           </button>
-
-          <div className="border-b border-line px-4 py-4">
-            <div className="mb-2.5 flex items-center gap-2.5">
-              <span className="flex size-7 items-center justify-center rounded-full bg-surface-2 text-ink">
-                <SunMoon className="size-3.5" aria-hidden />
-              </span>
-              <span className="text-[14px] font-semibold text-ink">{t('settings.theme')}</span>
-            </div>
-            <SegmentedControl<ThemePreference>
-              value={settings.theme}
-              options={themeOptions}
-              onChange={(theme) => void update({ theme })}
-            />
-          </div>
 
           <div className="px-4 py-2">
             <SwitchField

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Boxes, ImagePlus, Layers, Minus, Plus, ShieldCheck, Type } from 'lucide-react';
+import { ImagePlus, Layers, Minus, Plus, ShieldCheck, Type } from 'lucide-react';
 import { EDITOR_CONFIG } from '@/config/editor';
-import { Button, IconButton } from '@/shared/components/primitives';
+import { Button } from '@/shared/components/primitives';
 import { BottomSheet, Modal } from '@/shared/components/overlays';
 import { TextInput } from '@/shared/components/inputs';
 import { EditorCanvas } from './components/EditorCanvas';
@@ -12,16 +12,14 @@ import { EditorLayersPanel } from './components/EditorLayersPanel';
 import { EditorPropertiesPanel } from './components/EditorPropertiesPanel';
 import { EditorExportSheet } from './components/EditorExportSheet';
 import { ImageCropperModal } from './components/ImageCropperModal';
-import { StickerTemplatesModal } from './components/StickerTemplatesModal';
 import {
-  addImageFromDataUrlToCanvas,
   applyCroppedImageToElement,
   importImagesToCanvas,
   openProjectById,
   releaseEditorResources,
   saveCurrentProject,
 } from './store/editorAsyncActions';
-import { clearDrawingLayer, undoLastDrawingStroke } from './store/editorInteractions';
+import { clearDrawingLayer, undoLastDrawingStroke, updateTextElement } from './store/editorInteractions';
 import { useEditorStore } from './store/editorStore';
 import { useEditorChrome } from './hooks/useEditorChrome';
 import { showToast } from '@/state/toastStore';
@@ -29,8 +27,7 @@ import { clamp } from '@/shared/utils/math';
 import { readAssetDataUrlByPath } from '@/services/storage/projectRepository';
 import type { ImageElement } from '@/domain/editor/elements';
 import { useTranslation } from '@/i18n';
-import { WHATSAPP_LIMITS } from '@/config/whatsapp';
-import { WhatsAppPackRequirementCallout } from '@/shared/components/WhatsAppPackRequirement';
+import { cx } from '@/shared/utils/cx';
 
 const CANVAS = EDITOR_CONFIG.canvasSize;
 
@@ -49,7 +46,6 @@ export function EditorPage() {
   const [cropperOpen, setCropperOpen] = useState(false);
   const [cropperImageSrc, setCropperImageSrc] = useState<string | null>(null);
   const [cropperTargetElementId, setCropperTargetElementId] = useState<string | null>(null);
-  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [showSafeArea, setShowSafeArea] = useState(false);
 
   const {
@@ -142,7 +138,36 @@ export function EditorPage() {
     const store = useEditorStore.getState();
     store.addText('Nova frase');
     store.setTool('select');
+    setPropertiesOpen(true);
   }, []);
+
+  const handleToggleOutline = useCallback(() => {
+    if (!selectedElement || (selectedElement.kind !== 'image' && selectedElement.kind !== 'text')) return;
+    const nextEnabled = !selectedElement.stroke.enabled;
+    useEditorStore.getState().updateElement(selectedElement.id, {
+      stroke: {
+        ...selectedElement.stroke,
+        enabled: nextEnabled,
+        color: selectedElement.stroke.color || '#FFFFFF',
+        width: nextEnabled && selectedElement.stroke.width < 2 ? 10 : selectedElement.stroke.width,
+      },
+    });
+  }, [selectedElement]);
+
+  const handleApplyMemePreset = useCallback(() => {
+    if (!selectedElement || selectedElement.kind !== 'text') return;
+    updateTextElement(
+      selectedElement.id,
+      {
+        text: selectedElement.text.toUpperCase(),
+        color: '#FFFFFF',
+        stroke: { enabled: true, color: '#000000', width: 8 },
+        shadow: { enabled: true, color: 'rgba(0,0,0,0.85)', blur: 4, offsetX: 2, offsetY: 2 },
+        align: 'center',
+      },
+      { transient: false },
+    );
+  }, [selectedElement]);
 
   const handleDeleteSelected = useCallback(() => {
     if (selectedIds.length === 0) return;
@@ -182,17 +207,20 @@ export function EditorPage() {
     setRenaming(false);
   }, [renameValue, setProjectName, t]);
 
-  const handleOpenCropper = useCallback(async (element: ImageElement) => {
-    try {
-      const dataUrl = await readAssetDataUrlByPath(element.assetPath);
-      setCropperImageSrc(dataUrl);
-      setCropperTargetElementId(element.id);
-      setCropperOpen(true);
-      setPropertiesOpen(false);
-    } catch {
-      showToast(t('editor.cropper.loadError'), 'error');
-    }
-  }, [t]);
+  const handleOpenCropper = useCallback(
+    async (element: ImageElement) => {
+      try {
+        const dataUrl = await readAssetDataUrlByPath(element.assetPath);
+        setCropperImageSrc(dataUrl);
+        setCropperTargetElementId(element.id);
+        setCropperOpen(true);
+        setPropertiesOpen(false);
+      } catch {
+        showToast(t('editor.cropper.loadError'), 'error');
+      }
+    },
+    [t],
+  );
 
   const handleCropperConfirm = useCallback(
     async (cropResult: { dataUrl: string; width: number; height: number }) => {
@@ -206,22 +234,15 @@ export function EditorPage() {
     },
     [cropperTargetElementId, t],
   );
-  const handleAddTemplate = useCallback(
-    async (dataUrl: string, name: string) => {
-      try {
-        await addImageFromDataUrlToCanvas(dataUrl, name);
-        showToast(t('editor.cropper.cropApplied'), 'success');
-      } catch {
-        showToast(t('errors.IMAGE_DECODE_FAILED'), 'error');
-      }
-    },
-    [t],
-  );
 
   const isEmpty = elements.length === 0;
+  const outlineActive =
+    selectedElement !== null &&
+    (selectedElement.kind === 'image' || selectedElement.kind === 'text') &&
+    selectedElement.stroke.enabled;
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-surface-2">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-app text-ink">
       <EditorHeader
         projectName={projectName}
         dirty={dirty}
@@ -237,51 +258,8 @@ export function EditorPage() {
         onExport={() => setExportOpen(true)}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-2 px-3 pt-2.5">
-        <div className="flex items-center gap-0.5 rounded-full border border-line bg-surface px-1 py-0.5 shadow-xs">
-          <IconButton label={t('editor.toolbar.zoomOut')} size="sm" onClick={() => zoomBy(1 / 1.25)}>
-            <Minus className="size-4" aria-hidden />
-          </IconButton>
-          <span className="min-w-[44px] text-center text-[12px] font-semibold tabular-nums text-ink">
-            {Math.round(viewport.zoom * 100)}%
-          </span>
-          <IconButton label={t('editor.toolbar.zoomIn')} size="sm" onClick={() => zoomBy(1.25)}>
-            <Plus className="size-4" aria-hidden />
-          </IconButton>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <IconButton
-            label={t('editor.toolbar.safeArea')}
-            size="sm"
-            active={showSafeArea}
-            onClick={() => setShowSafeArea((prev) => !prev)}
-            className="border border-line bg-surface shadow-xs"
-          >
-            <ShieldCheck className="size-4" aria-hidden />
-          </IconButton>
-          <Button
-            variant="quiet"
-            size="sm"
-            onClick={() => setLayersOpen(true)}
-            icon={<Layers className="size-4" aria-hidden />}
-            className="shadow-xs"
-          >
-            {t('editor.toolbar.layers')}
-          </Button>
-          <Button
-            variant="quiet"
-            size="sm"
-            onClick={() => setPropertiesOpen(true)}
-            icon={<Boxes className="size-4" aria-hidden />}
-            className="shadow-xs"
-          >
-            {t('editor.toolbar.adjustments')}
-          </Button>
-        </div>
-      </div>
-
-      <div className="relative flex min-h-0 flex-1 flex-col p-3">
+      {/* Palco principal full-bleed com HUD flutuante profissional */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {loading ? (
           <div className="flex flex-1 items-center justify-center text-[13px] text-ink-muted">
             {t('editor.preparing')}
@@ -290,22 +268,74 @@ export function EditorPage() {
           <EditorCanvas showSafeArea={showSafeArea} />
         )}
 
-        {!loading && isEmpty && activeTool !== 'text' ? (
-          <div className="pointer-events-none absolute inset-0 flex items-end justify-center p-3 pb-4 sm:items-center sm:p-6">
-            <div
-              className="pointer-events-auto flex w-full max-w-[min(100%,360px)] flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface/95 p-4 text-left shadow-sm backdrop-blur sm:p-5"
+        {/* HUD Flutuante Superior (Zoom + Safe Area + Camadas) */}
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
+          <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-line bg-surface/90 p-0.5 backdrop-blur-md">
+            <button
+              type="button"
+              aria-label={t('editor.toolbar.zoomOut')}
+              onClick={() => zoomBy(1 / 1.25)}
+              className="flex size-8 items-center justify-center rounded-full text-ink-soft hover:bg-surface-2 hover:text-ink touch-manipulation"
             >
-              <div className="text-center sm:text-left">
-                <p className="text-[15px] font-semibold text-ink">{t('home.createSticker')}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                  {t('editor.emptyPrompt')}
+              <Minus className="size-3.5" aria-hidden />
+            </button>
+            <span className="min-w-[40px] text-center text-[11.5px] font-semibold tabular-nums text-ink">
+              {Math.round(viewport.zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              aria-label={t('editor.toolbar.zoomIn')}
+              onClick={() => zoomBy(1.25)}
+              className="flex size-8 items-center justify-center rounded-full text-ink-soft hover:bg-surface-2 hover:text-ink touch-manipulation"
+            >
+              <Plus className="size-3.5" aria-hidden />
+            </button>
+          </div>
+
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label={t('editor.toolbar.safeArea')}
+              aria-pressed={showSafeArea}
+              onClick={() => setShowSafeArea((prev) => !prev)}
+              className={cx(
+                'flex size-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors touch-manipulation',
+                showSafeArea
+                  ? 'border-accent bg-accent text-on-accent'
+                  : 'border-line bg-surface/90 text-ink-soft hover:text-ink',
+              )}
+            >
+              <ShieldCheck className="size-4" aria-hidden />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLayersOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface/90 px-3 text-[12px] font-semibold text-ink backdrop-blur-md transition-colors hover:bg-surface-2 touch-manipulation"
+            >
+              <Layers className="size-3.5" aria-hidden />
+              <span className="tabular-nums">{elements.length}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Estado vazio minimalista — convite direto no centro */}
+        {!loading && isEmpty && activeTool !== 'text' ? (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-6">
+            <div className="pointer-events-auto flex w-full max-w-[300px] flex-col items-center gap-4 rounded-[24px] border border-line bg-surface/92 p-5 text-center backdrop-blur-md">
+              <div>
+                <p className="text-[16px] font-bold tracking-[-0.02em] text-ink">
+                  {t('home.createSticker')}
+                </p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
+                  512 × 512 px · WebP
                 </p>
               </div>
-              <div className="flex w-full flex-col gap-2 sm:flex-row">
+              <div className="flex w-full flex-col gap-2">
                 <Button
                   variant="primary"
+                  size="md"
                   fullWidth
-                  className="sm:flex-1"
                   onClick={() => void handleImport()}
                   icon={<ImagePlus className="size-4" aria-hidden />}
                 >
@@ -313,42 +343,41 @@ export function EditorPage() {
                 </Button>
                 <Button
                   variant="secondary"
+                  size="md"
                   fullWidth
-                  className="sm:flex-1"
                   onClick={handleAddText}
                   icon={<Type className="size-4" aria-hidden />}
                 >
                   {t('editor.tools.text')}
                 </Button>
               </div>
-              <WhatsAppPackRequirementCallout variant="compact" />
-              <p className="text-[11.5px] leading-relaxed text-ink-muted">
-                {t('whatsapp.editorStepHint', { min: WHATSAPP_LIMITS.MIN_STICKERS_PER_PACK })}
-              </p>
             </div>
           </div>
         ) : null}
       </div>
 
+      {/* Dock profissional + barra contextual */}
       <EditorToolbar
         activeTool={activeTool}
         brushSize={brushSize}
         brushColor={brushColor}
         maskBrushSize={maskBrushSize}
-        hasSelection={selectedElement !== null}
-        hasImageSelection={selectedElement?.kind === 'image'}
+        selectedKind={selectedElement?.kind ?? null}
+        outlineActive={outlineActive}
         hasDrawing={hasDrawing}
         onSelectTool={setTool}
         onBrushSizeChange={setBrushSize}
         onBrushColorChange={setBrushColor}
         onMaskBrushSizeChange={setMaskBrushSize}
         onImportImage={() => void handleImport()}
-        onOpenTemplates={() => setTemplatesOpen(true)}
+        onAddText={handleAddText}
         onOpenCropper={() => {
           if (selectedElement?.kind === 'image') {
             void handleOpenCropper(selectedElement);
           }
         }}
+        onToggleOutline={handleToggleOutline}
+        onApplyMemePreset={handleApplyMemePreset}
         onOpenProperties={() => setPropertiesOpen(true)}
         onOpenLayers={() => setLayersOpen(true)}
         onClearDrawing={clearDrawingLayer}
@@ -374,12 +403,6 @@ export function EditorPage() {
       </BottomSheet>
 
       <EditorExportSheet open={exportOpen} onClose={() => setExportOpen(false)} />
-
-      <StickerTemplatesModal
-        open={templatesOpen}
-        onClose={() => setTemplatesOpen(false)}
-        onSelect={(dataUrl, name) => void handleAddTemplate(dataUrl, name)}
-      />
 
       <ImageCropperModal
         open={cropperOpen}
