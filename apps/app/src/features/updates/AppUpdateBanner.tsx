@@ -1,8 +1,6 @@
 import { Download, RefreshCw, X } from 'lucide-react';
-import { Button } from '@/shared/components/primitives';
 import { useTranslation } from '@/i18n';
 import { useAppUpdateStore, isUpdateBannerDismissed } from '@/state/appUpdateStore';
-import { cx } from '@/shared/utils/cx';
 
 export function AppUpdateBanner() {
   const { t } = useTranslation();
@@ -26,66 +24,66 @@ export function AppUpdateBanner() {
     return null;
   }
 
-  const title =
+  const label =
     otaState === 'ready'
       ? t('updates.otaReadyTitle', { version: otaVersion ?? '' })
-      : t('updates.otaAvailableTitle', { version: otaVersion ?? '' });
-
-  const description =
-    otaState === 'error' ? otaError ?? t('updates.otaError') : t('updates.otaAvailableDesc');
+      : otaState === 'error'
+        ? otaError ?? t('updates.otaError')
+        : t('updates.otaAvailableTitle', { version: otaVersion ?? '' });
 
   return (
     <div
-      className={cx(
-        'mb-3 rounded-[var(--radius-card)] border border-line bg-surface-2 px-3.5 py-3 shadow-sm',
-      )}
+      className="mb-3 flex items-center gap-2.5 rounded-full border border-line bg-surface-2 py-1.5 pl-3 pr-1.5"
       role="status"
     >
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-accent">
-          <Download className="size-4" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-ink">{title}</p>
-          <p className="mt-0.5 text-[12px] leading-snug text-ink-muted">{description}</p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {otaState === 'available' ? (
-              <Button type="button" size="sm" variant="secondary" onClick={() => void downloadOta()}>
-                {t('updates.downloadOta')}
-              </Button>
-            ) : null}
-            {otaState === 'downloading' ? (
-              <Button type="button" size="sm" variant="secondary" loading disabled>
-                {t('updates.downloading')}
-              </Button>
-            ) : null}
-            {otaState === 'ready' ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="primary"
-                icon={<RefreshCw className="size-3.5" aria-hidden />}
-                onClick={() => void applyOta()}
-              >
-                {t('updates.applyOta')}
-              </Button>
-            ) : null}
-            {otaState === 'error' ? (
-              <Button type="button" size="sm" variant="ghost" onClick={() => void checkForUpdates({ force: true })}>
-                {t('common.retry')}
-              </Button>
-            ) : null}
-          </div>
-        </div>
+      <Download className="size-3.5 shrink-0 text-ink" aria-hidden />
+      <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">{label}</p>
+
+      {otaState === 'available' ? (
         <button
           type="button"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-ink touch-manipulation"
-          aria-label={t('common.close')}
-          onClick={() => dismissForVersion(dismissKey)}
+          onClick={() => void downloadOta()}
+          className="shrink-0 rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-on-accent transition-opacity active:opacity-80 touch-manipulation"
         >
-          <X className="size-4" aria-hidden />
+          {t('updates.downloadOta')}
         </button>
-      </div>
+      ) : null}
+
+      {otaState === 'downloading' ? (
+        <span className="shrink-0 rounded-full bg-surface-3 px-3 py-1 text-[11.5px] font-semibold text-ink-muted">
+          {t('updates.downloading')}
+        </span>
+      ) : null}
+
+      {otaState === 'ready' ? (
+        <button
+          type="button"
+          onClick={() => void applyOta()}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-on-accent transition-opacity active:opacity-80 touch-manipulation"
+        >
+          <RefreshCw className="size-3" aria-hidden />
+          {t('updates.applyOta')}
+        </button>
+      ) : null}
+
+      {otaState === 'error' ? (
+        <button
+          type="button"
+          onClick={() => void checkForUpdates({ force: true })}
+          className="shrink-0 rounded-full bg-surface px-3 py-1 text-[11.5px] font-semibold text-ink border border-line touch-manipulation"
+        >
+          {t('common.retry')}
+        </button>
+      ) : null}
+
+      <button
+        type="button"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-3 hover:text-ink touch-manipulation"
+        aria-label={t('common.close')}
+        onClick={() => dismissForVersion(dismissKey)}
+      >
+        <X className="size-3.5" aria-hidden />
+      </button>
     </div>
   );
 }

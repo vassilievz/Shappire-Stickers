@@ -83,62 +83,85 @@ export function SettingsStorageSection() {
     }
   };
 
-  const storageRows: { label: string; bytes: number }[] = storage
+  const storageRows: { label: string; bytes: number; shade: string }[] = storage
     ? [
-        { label: t('settings.storageProjects'), bytes: storage.projectsBytes },
-        { label: t('settings.storagePacks'), bytes: storage.packsBytes },
-        { label: t('settings.storageCache'), bytes: storage.cacheBytes },
-        { label: t('settings.storageTemp'), bytes: storage.tempBytes },
-        { label: t('settings.storageLibrary'), bytes: storage.libraryBytes },
+        { label: t('settings.storageProjects'), bytes: storage.projectsBytes, shade: 'bg-ink' },
+        { label: t('settings.storagePacks'), bytes: storage.packsBytes, shade: 'bg-ink/60' },
+        { label: t('settings.storageCache'), bytes: storage.cacheBytes, shade: 'bg-ink/35' },
+        { label: t('settings.storageTemp'), bytes: storage.tempBytes, shade: 'bg-ink/20' },
+        { label: t('settings.storageLibrary'), bytes: storage.libraryBytes, shade: 'bg-ink/10' },
       ]
     : [];
 
   return (
     <>
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between px-1">
           <GroupLabel>{t('settings.storage')}</GroupLabel>
-          <Button
-            variant="ghost"
-            size="sm"
-            loading={storageLoading}
+          <button
+            type="button"
+            disabled={storageLoading}
             onClick={refreshStorage}
-            icon={<RefreshCw className="size-3.5" aria-hidden />}
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink touch-manipulation"
           >
+            <RefreshCw className={`size-3.5 ${storageLoading ? 'animate-spin' : ''}`} aria-hidden />
             {t('settings.storageRefresh')}
-          </Button>
+          </button>
         </div>
 
         <SettingsCard>
           {storage ? (
             <>
-              <div className="flex items-center justify-between px-4 py-3">
-                <span className="flex items-center gap-2 text-[13px] font-medium text-ink">
-                  <HardDrive className="size-4 text-accent" aria-hidden />
-                  {t('settings.storageTotal')}
-                </span>
-                <span className="text-[15px] font-semibold tabular-nums text-ink">
-                  {formatBytes(storage.totalBytes)}
-                </span>
+              <div className="flex flex-col gap-3 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-3">
+                    <span className="flex size-9 items-center justify-center rounded-full bg-surface-2 text-ink">
+                      <HardDrive className="size-4" aria-hidden />
+                    </span>
+                    <span className="text-[14px] font-semibold text-ink">
+                      {t('settings.storageTotal')}
+                    </span>
+                  </span>
+                  <span className="text-[18px] font-bold tabular-nums text-ink">
+                    {formatBytes(storage.totalBytes)}
+                  </span>
+                </div>
+
+                {/* Barra visual monocromática de uso */}
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                  {storage.totalBytes > 0
+                    ? storageRows.map((row) =>
+                        row.bytes > 0 ? (
+                          <div
+                            key={row.label}
+                            className={row.shade}
+                            style={{ width: `${Math.max(4, (row.bytes / storage.totalBytes) * 100)}%` }}
+                          />
+                        ) : null,
+                      )
+                    : null}
+                </div>
               </div>
-              <details className="group border-t border-line/60">
-                <summary
-                  className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[12px] font-medium text-ink-muted marker:content-none [&::-webkit-details-marker]:hidden"
-                >
+
+              <details className="group border-t border-line">
+                <summary className="flex min-h-[46px] cursor-pointer list-none items-center justify-between px-4 py-2.5 text-[12.5px] font-semibold text-ink-muted marker:content-none [&::-webkit-details-marker]:hidden hover:bg-surface-2/60">
                   {t('settings.storageRefresh')}
                   <ChevronDown
                     className="size-4 shrink-0 transition-transform group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>
-                <div className="border-t border-line/40">
+                <div className="border-t border-line bg-surface-2/40">
                   {storageRows.map((row) => (
                     <div
                       key={row.label}
-                      className="flex items-center justify-between border-b border-line/40 px-4 py-2 last:border-b-0"
+                      className="flex items-center justify-between border-b border-line/60 px-4 py-2.5 last:border-b-0"
                     >
-                      <span className="text-[12px] text-ink-soft">{row.label}</span>
-                      <span className="text-[12px] font-medium tabular-nums text-ink">
+                      <span className="flex items-center gap-2 text-[12.5px] text-ink-soft">
+                        <span className={`size-2 rounded-full ${row.shade}`} aria-hidden />
+                        {row.label}
+                      </span>
+                      <span className="text-[12.5px] font-semibold tabular-nums text-ink">
                         {row.bytes > 0 ? formatBytes(row.bytes) : '0 B'}
                       </span>
                     </div>
@@ -147,11 +170,11 @@ export function SettingsStorageSection() {
               </details>
             </>
           ) : (
-            <p className="px-4 py-3 text-[13px] text-ink-muted">{t('settings.storageUnavailable')}</p>
+            <p className="px-4 py-4 text-[13px] text-ink-muted">{t('settings.storageUnavailable')}</p>
           )}
         </SettingsCard>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <Button
             variant="secondary"
             size="sm"
@@ -159,7 +182,7 @@ export function SettingsStorageSection() {
             onClick={() => void requestCleanup('cache')}
             icon={<Trash2 className="size-3.5" aria-hidden />}
           >
-            {t('settings.cleanupCacheAction')}
+            <span className="truncate">{t('settings.cleanupCacheAction')}</span>
           </Button>
           <Button
             variant="quiet"
@@ -168,7 +191,7 @@ export function SettingsStorageSection() {
             onClick={() => void requestCleanup('temp')}
             icon={<Trash2 className="size-3.5" aria-hidden />}
           >
-            {t('settings.cleanupTempAction')}
+            <span className="truncate">{t('settings.cleanupTempAction')}</span>
           </Button>
         </div>
       </section>

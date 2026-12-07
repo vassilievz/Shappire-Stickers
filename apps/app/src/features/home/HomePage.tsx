@@ -2,16 +2,18 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Archive,
+  ArrowUpRight,
   ChevronRight,
   EyeOff,
   FolderOpen,
   FolderPlus,
-  MoreVertical,
+  MoreHorizontal,
   Package,
   PenLine,
   RotateCcw,
   Search,
   Settings,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -80,7 +82,11 @@ export function HomePage() {
   const minStickers = WHATSAPP_LIMITS.MIN_STICKERS_PER_PACK;
   const maxStickers = WHATSAPP_LIMITS.MAX_STICKERS_PER_PACK;
 
-  // Destaque do cartão principal (equivalente ao card de progresso da referência)
+  const readyPacksCount = useMemo(
+    () => packs.filter((p) => p.stickers.length >= minStickers).length,
+    [packs, minStickers],
+  );
+
   const focusPack = useMemo(() => {
     const incomplete = packs.find((p) => p.stickers.length < minStickers);
     return incomplete ?? packs[0] ?? null;
@@ -143,13 +149,13 @@ export function HomePage() {
         onCreated={(pack) => void navigate(`/pacotes/${pack.id}`)}
       />
 
-      {/* Barra superior inspirada na referência: grade 3x3 + busca pílula + atalhos */}
+      {/* Top Bar: Grade 3x3 + Busca Pílula + Ajustes */}
       <header className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => setQuickMenuOpen(true)}
           aria-label={t('common.actions')}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 active:scale-95 touch-manipulation"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2/70 text-ink transition-colors hover:bg-surface-2 active:scale-95 touch-manipulation"
         >
           <GridDotsIcon />
         </button>
@@ -164,9 +170,9 @@ export function HomePage() {
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={t('home.packsSection')}
+            placeholder={`${t('home.packsSection')} & ${t('home.recentProjects')}`}
             aria-label={t('home.packsSection')}
-            className="h-10 w-full rounded-full bg-surface-2 pl-10 pr-8 text-[14px] text-ink placeholder:text-ink-muted outline-none transition-colors focus:bg-surface focus:ring-1 focus:ring-ink/25"
+            className="h-10 w-full rounded-full bg-surface-2 pl-10 pr-9 text-[14px] text-ink placeholder:text-ink-muted outline-none transition-colors focus:bg-surface focus:ring-1 focus:ring-ink/25"
           />
           {searchQuery ? (
             <button
@@ -182,41 +188,33 @@ export function HomePage() {
 
         <button
           type="button"
-          onClick={() => void navigate('/pacotes')}
-          aria-label={t('home.myPacks')}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 active:scale-95 touch-manipulation"
-        >
-          <Package className="size-[20px]" aria-hidden strokeWidth={2} />
-        </button>
-
-        <button
-          type="button"
           onClick={() => void navigate('/configuracoes')}
           aria-label={t('nav.settings')}
-          className="relative flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 active:scale-95 touch-manipulation"
+          className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2/70 text-ink transition-colors hover:bg-surface-2 active:scale-95 touch-manipulation"
         >
-          <Settings className="size-[20px]" aria-hidden strokeWidth={2} />
+          <Settings className="size-[19px]" aria-hidden strokeWidth={2} />
           {hiddenProjects.length > 0 ? (
-            <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-on-accent">
+            <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-on-accent">
               {hiddenProjects.length}
             </span>
           ) : null}
         </button>
       </header>
 
-      {/* Seção principal — Cartão de progresso (inspirado no "Get started") */}
+      {/* Hero Progress Card + Studio Metrics */}
       {!normalizedQuery ? (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-3.5">
           <div className="flex items-baseline justify-between gap-3">
-            <h1 className="text-[21px] font-bold tracking-[-0.025em] text-ink">
+            <h1 className="text-[22px] font-bold tracking-[-0.03em] text-ink">
               {t('home.heroTitle')}
             </h1>
             <button
               type="button"
               onClick={() => void navigate('/pacotes')}
-              className="shrink-0 text-[14px] font-semibold text-ink-soft transition-colors hover:text-ink touch-manipulation"
+              className="inline-flex shrink-0 items-center gap-0.5 text-[13.5px] font-semibold text-ink-soft transition-colors hover:text-ink touch-manipulation"
             >
               {t('home.viewAll')}
+              <ChevronRight className="size-4" aria-hidden />
             </button>
           </div>
 
@@ -225,14 +223,14 @@ export function HomePage() {
             onClick={() =>
               focusPack ? void navigate(`/pacotes/${focusPack.id}`) : startNewSticker()
             }
-            className="group flex w-full flex-col gap-5 rounded-[var(--radius-card)] border border-line bg-surface p-5 text-left transition-colors hover:border-ink/25 active:bg-surface-2/60 touch-manipulation"
+            className="group flex w-full flex-col gap-5 rounded-[22px] border border-line bg-surface p-5 text-left transition-colors hover:border-ink/30 active:bg-surface-2/60 touch-manipulation"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold text-ink-muted">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-soft">
                   {focusPack ? focusPack.publisher : t('home.brandSubtitle')}
                 </span>
-                <span className="mt-2 block text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
+                <span className="mt-2.5 block text-[26px] font-bold leading-[1.12] tracking-[-0.03em] text-ink">
                   {focusPack ? focusPack.name : t('home.createSticker')}
                 </span>
               </div>
@@ -241,7 +239,7 @@ export function HomePage() {
 
             <div className="flex items-center gap-3">
               <div
-                className="h-2.5 flex-1 max-w-[160px] overflow-hidden rounded-full bg-surface-3"
+                className="h-2.5 flex-1 max-w-[170px] overflow-hidden rounded-full bg-surface-3"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={minStickers}
@@ -253,25 +251,68 @@ export function HomePage() {
                   style={{ width: `${Math.max(focusProgress, 12)}%` }}
                 />
               </div>
-              <span className="text-[13px] font-medium tabular-nums text-ink-soft">
+              <span className="text-[13px] font-semibold tabular-nums text-ink">
                 {focusCount}/{minStickers}
+              </span>
+              <span className="ml-auto flex size-7 items-center justify-center rounded-full bg-surface-2 text-ink transition-transform group-hover:translate-x-0.5">
+                <ArrowUpRight className="size-4" aria-hidden />
               </span>
             </div>
           </button>
+
+          {/* Faixa limpa de resumo (3 métricas rápidas) */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onClick={() => void navigate('/pacotes')}
+              className="flex flex-col items-start rounded-[18px] bg-surface-2 px-3.5 py-3 text-left transition-colors hover:bg-surface-3/80 touch-manipulation"
+            >
+              <span className="text-[20px] font-bold tabular-nums leading-none text-ink">
+                {packs.length}
+              </span>
+              <span className="mt-1.5 text-[11.5px] font-medium text-ink-muted truncate w-full">
+                {t('home.packsSection')}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void navigate('/pacotes')}
+              className="flex flex-col items-start rounded-[18px] bg-surface-2 px-3.5 py-3 text-left transition-colors hover:bg-surface-3/80 touch-manipulation"
+            >
+              <span className="text-[20px] font-bold tabular-nums leading-none text-ink">
+                {readyPacksCount}
+              </span>
+              <span className="mt-1.5 text-[11.5px] font-medium text-ink-muted truncate w-full capitalize">
+                {t('packs.ready')}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={startNewSticker}
+              className="flex flex-col items-start rounded-[18px] bg-surface-2 px-3.5 py-3 text-left transition-colors hover:bg-surface-3/80 touch-manipulation"
+            >
+              <span className="text-[20px] font-bold tabular-nums leading-none text-ink">
+                {projects.length}
+              </span>
+              <span className="mt-1.5 text-[11.5px] font-medium text-ink-muted truncate w-full">
+                {t('home.recentProjects')}
+              </span>
+            </button>
+          </div>
         </section>
       ) : null}
 
-      {/* Carrossel horizontal — Meus pacotes / Explorar (inspirado no "Explore") */}
+      {/* Carrossel Horizontal — Pacotes */}
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-[20px] font-bold tracking-[-0.025em] text-ink">
+          <h2 className="text-[19px] font-bold tracking-[-0.025em] text-ink">
             {t('home.packsSection')}
           </h2>
           {packs.length > 0 ? (
             <button
               type="button"
               onClick={() => void navigate('/pacotes')}
-              className="shrink-0 text-[14px] font-semibold text-ink-soft transition-colors hover:text-ink touch-manipulation"
+              className="shrink-0 text-[13.5px] font-semibold text-ink-soft hover:text-ink touch-manipulation"
             >
               {t('home.viewAll')}
             </button>
@@ -283,24 +324,23 @@ export function HomePage() {
             const count = pack.stickers.length;
             const ready = count >= minStickers;
             return (
-              <li
-                key={pack.id}
-                className="w-[82%] max-w-[310px] shrink-0 snap-start"
-              >
+              <li key={pack.id} className="w-[78%] max-w-[290px] shrink-0 snap-start">
                 <button
                   type="button"
                   onClick={() => void navigate(`/pacotes/${pack.id}`)}
-                  className="flex h-full w-full items-center justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-colors hover:border-ink/25 active:bg-surface-2/60 touch-manipulation"
+                  className="flex h-full w-full items-center justify-between gap-3.5 rounded-[20px] border border-line bg-surface p-4 text-left transition-colors hover:border-ink/30 active:bg-surface-2/60 touch-manipulation"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="truncate text-[16px] font-semibold tracking-[-0.01em] text-ink">
-                        {pack.name}
-                      </span>
+                    <span className="block truncate text-[15.5px] font-bold tracking-[-0.01em] text-ink">
+                      {pack.name}
                     </span>
-                    <span className="mt-1 block truncate text-[13px] text-ink-muted">
-                      {t('packDetail.stickersCount', { count })} ·{' '}
-                      {ready ? t('packs.ready') : `${count}/${minStickers}`}
+                    <span className="mt-1 block truncate text-[12.5px] text-ink-muted">
+                      {t('packDetail.stickersCount', { count })}
+                    </span>
+                    <span className="mt-2 inline-flex">
+                      <Badge tone={ready ? 'success' : 'neutral'}>
+                        {ready ? t('packs.ready') : `${count}/${minStickers}`}
+                      </Badge>
                     </span>
                   </span>
                   <span className="checkerboard flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-2">
@@ -320,18 +360,17 @@ export function HomePage() {
             );
           })}
 
-          {/* Card de ação no carrossel para manter o ritmo visual mesmo sem pacotes */}
-          <li className="w-[82%] max-w-[310px] shrink-0 snap-start">
+          <li className="w-[78%] max-w-[290px] shrink-0 snap-start">
             <button
               type="button"
               onClick={() => setPackDialogOpen(true)}
-              className="flex h-full w-full items-center justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 text-left transition-colors hover:border-ink/25 active:bg-surface-2/60 touch-manipulation"
+              className="flex h-full w-full items-center justify-between gap-3.5 rounded-[20px] border border-line bg-surface p-4 text-left transition-colors hover:border-ink/30 active:bg-surface-2/60 touch-manipulation"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[16px] font-semibold tracking-[-0.01em] text-ink">
+                <span className="block truncate text-[15.5px] font-bold tracking-[-0.01em] text-ink">
                   {t('home.newPack')}
                 </span>
-                <span className="mt-1 block line-clamp-2 text-[13px] leading-snug text-ink-muted">
+                <span className="mt-1 block line-clamp-2 text-[12.5px] leading-snug text-ink-muted">
                   {t('home.createStickerHint')}
                 </span>
               </span>
@@ -341,14 +380,80 @@ export function HomePage() {
         </ul>
       </section>
 
-      {/* Cartão cinza suave dispensável (inspirado no bloco cinza inferior da referência) */}
+      {/* Projetos Recentes — Grade visual 2 colunas */}
+      {recentProjects.length > 0 || hiddenProjects.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-[19px] font-bold tracking-[-0.025em] text-ink">
+              {t('home.recentProjects')}
+            </h2>
+            {hiddenProjects.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setArchivedOpen(true)}
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink touch-manipulation"
+              >
+                <Archive className="size-3.5" aria-hidden />
+                {t('home.archivedCount', { count: hiddenProjects.length })}
+              </button>
+            ) : null}
+          </div>
+
+          {recentProjects.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {recentProjects.map((project) => (
+                <li
+                  key={project.id}
+                  className="group relative flex flex-col overflow-hidden rounded-[20px] border border-line bg-surface transition-colors hover:border-ink/30"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openProject(project)}
+                    aria-label={`${t('home.openProject')}: ${project.name}`}
+                    className="flex flex-1 flex-col p-3 text-left touch-manipulation"
+                  >
+                    <span className="checkerboard relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[14px] border border-line bg-surface-2">
+                      {project.thumbnail ? (
+                        <img
+                          src={project.thumbnail}
+                          alt=""
+                          className="size-full object-contain"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <PenLine className="size-6 text-ink-muted" aria-hidden />
+                      )}
+                    </span>
+                    <span className="mt-2.5 block truncate text-[14px] font-semibold text-ink pr-7">
+                      {project.name}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[11.5px] text-ink-muted">
+                      {formatRelative(project.updatedAt)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${t('home.projectActions')}: ${project.name}`}
+                    onClick={() => setMenuProject(project)}
+                    className="absolute bottom-2.5 right-2 flex size-8 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink touch-manipulation"
+                  >
+                    <MoreHorizontal className="size-4" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Cartão cinza suave dispensável */}
       {!tipDismissed && !normalizedQuery ? (
-        <section className="relative flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-surface-2 p-5">
+        <section className="relative flex items-center justify-between gap-4 rounded-[22px] bg-surface-2 p-5">
           <div className="min-w-0 flex-1 pr-2">
-            <h3 className="text-[16px] font-bold leading-snug tracking-[-0.01em] text-ink">
+            <h3 className="text-[15.5px] font-bold leading-snug tracking-[-0.01em] text-ink">
               {t('whatsapp.minPackRuleTitle', { min: minStickers })}
             </h3>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">
+            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
               {t('whatsapp.minPackRuleBody', { min: minStickers, max: maxStickers })}
             </p>
           </div>
@@ -366,83 +471,9 @@ export function HomePage() {
         </section>
       ) : null}
 
-      {/* Projetos recentes */}
-      {recentProjects.length > 0 || hiddenProjects.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-[20px] font-bold tracking-[-0.025em] text-ink">
-              {t('home.recentProjects')}
-            </h2>
-            {hiddenProjects.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setArchivedOpen(true)}
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink touch-manipulation"
-              >
-                <Archive className="size-3.5" aria-hidden />
-                {t('home.archivedCount', { count: hiddenProjects.length })}
-              </button>
-            ) : null}
-          </div>
-
-          {recentProjects.length > 0 ? (
-            <ul className="flex flex-col gap-2">
-              {recentProjects.map((project) => (
-                <li key={project.id} className="transition-transform duration-150 active:scale-[0.99]">
-                  <div className="flex items-center gap-1 rounded-[18px] border border-line bg-surface pl-3 pr-1 transition-colors hover:bg-surface-2/60">
-                    <button
-                      type="button"
-                      onClick={() => openProject(project)}
-                      aria-label={`${t('home.openProject')}: ${project.name}`}
-                      className="flex min-w-0 flex-1 items-center gap-3 py-3 pr-2 text-left"
-                    >
-                      <span className="checkerboard size-12 shrink-0 overflow-hidden rounded-xl border border-line bg-surface-2">
-                        {project.thumbnail ? (
-                          <img
-                            src={project.thumbnail}
-                            alt=""
-                            className="size-full object-cover"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="flex size-full items-center justify-center text-ink-muted">
-                            <PenLine className="size-4" aria-hidden />
-                          </span>
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold text-ink">
-                          {project.name}
-                        </span>
-                        <span className="mt-0.5 block text-[12.5px] text-ink-muted">
-                          {project.elementCount === 0
-                            ? t('home.noElements')
-                            : project.elementCount === 1
-                              ? t('home.elementCount_one')
-                              : t('home.elementCount_other', { count: project.elementCount })}
-                          {' · '}
-                          {formatRelative(project.updatedAt)}
-                        </span>
-                      </span>
-                    </button>
-                    <IconButton
-                      label={`${t('home.projectActions')}: ${project.name}`}
-                      size="sm"
-                      onClick={() => setMenuProject(project)}
-                    >
-                      <MoreVertical className="size-4" aria-hidden />
-                    </IconButton>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
-
-      {/* Barra fixa de ações duplas em pílula (inspirada nos botões Buy + Deposit) */}
+      {/* Barra fixa de ações duplas em pílula (Buy + Deposit style) */}
       <div
-        className="fixed inset-x-0 z-30 border-t border-line/60 bg-app/95 px-4 py-3 backdrop-blur-md"
+        className="fixed inset-x-0 z-30 border-t border-line/70 bg-app/95 px-4 py-3 backdrop-blur-lg"
         style={{ bottom: 'calc(var(--shell-nav-height) + env(safe-area-inset-bottom, 0px))' }}
       >
         <div className="mx-auto grid w-full max-w-[768px] lg:max-w-[840px] grid-cols-2 gap-3 sm:px-2">
@@ -455,58 +486,78 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Menu rápido (acionado pela grade 3x3 no topo esquerdo) */}
+      {/* Menu Rápido Categorizado (3x3 dots) */}
       <BottomSheet
         open={quickMenuOpen}
         title="Shappire Stickers"
         onClose={() => setQuickMenuOpen(false)}
       >
-        <div className="flex flex-col gap-2 pb-2">
-          <div className="mb-1 flex items-center justify-between px-1">
-            <span className="text-[12px] font-medium text-ink-muted">{t('app.tagline')}</span>
-            <Badge tone="neutral">v{APP_INFO.version}</Badge>
+        <div className="flex flex-col gap-5 pb-3">
+          <div className="flex items-center justify-between rounded-[18px] bg-surface-2 px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold text-ink">Shappire Stickers</p>
+              <p className="text-[12px] text-ink-muted">{t('app.tagline')}</p>
+            </div>
+            <Badge tone="success">v{APP_INFO.version}</Badge>
           </div>
-          <MenuRow
-            icon={<PenLine className="size-4" aria-hidden />}
-            label={t('home.createSticker')}
-            description={t('home.createStickerHint')}
-            onClick={startNewSticker}
-          />
-          <MenuRow
-            icon={<FolderPlus className="size-4" aria-hidden />}
-            label={t('home.newPack')}
-            onClick={() => {
-              setQuickMenuOpen(false);
-              setPackDialogOpen(true);
-            }}
-          />
-          <MenuRow
-            icon={<Package className="size-4" aria-hidden />}
-            label={t('home.myPacks')}
-            onClick={() => {
-              setQuickMenuOpen(false);
-              void navigate('/pacotes');
-            }}
-          />
-          {hiddenProjects.length > 0 ? (
+
+          <div className="flex flex-col gap-2">
+            <p className="px-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink-muted">
+              {t('nav.create')}
+            </p>
             <MenuRow
-              icon={<Archive className="size-4" aria-hidden />}
-              label={t('home.archivedProjects')}
-              description={t('home.archivedCount', { count: hiddenProjects.length })}
+              icon={<Sparkles className="size-4" aria-hidden />}
+              label={t('home.createSticker')}
+              description={t('home.createStickerHint')}
+              onClick={startNewSticker}
+            />
+            <MenuRow
+              icon={<FolderPlus className="size-4" aria-hidden />}
+              label={t('home.newPack')}
               onClick={() => {
                 setQuickMenuOpen(false);
-                setArchivedOpen(true);
+                setPackDialogOpen(true);
               }}
             />
-          ) : null}
-          <MenuRow
-            icon={<Settings className="size-4" aria-hidden />}
-            label={t('nav.settings')}
-            onClick={() => {
-              setQuickMenuOpen(false);
-              void navigate('/configuracoes');
-            }}
-          />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="px-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink-muted">
+              {t('home.packsSection')}
+            </p>
+            <MenuRow
+              icon={<Package className="size-4" aria-hidden />}
+              label={t('home.myPacks')}
+              description={t('packs.subtitle', {
+                count: packs.length,
+                maxPacks: WHATSAPP_LIMITS.MAX_PACKS_PER_APP,
+                maxStickers,
+              })}
+              onClick={() => {
+                setQuickMenuOpen(false);
+                void navigate('/pacotes');
+              }}
+            />
+            {hiddenProjects.length > 0 ? (
+              <MenuRow
+                icon={<Archive className="size-4" aria-hidden />}
+                label={t('home.archivedProjects')}
+                description={t('home.archivedCount', { count: hiddenProjects.length })}
+                onClick={() => {
+                  setQuickMenuOpen(false);
+                  setArchivedOpen(true);
+                }}
+              />
+            ) : null}
+            <MenuRow
+              icon={<Settings className="size-4" aria-hidden />}
+              label={t('nav.settings')}
+              onClick={() => {
+                setQuickMenuOpen(false);
+                void navigate('/configuracoes');
+              }}
+            />
+          </div>
         </div>
       </BottomSheet>
 
@@ -623,9 +674,9 @@ function GridDotsIcon() {
 function StickerCardArt() {
   return (
     <svg viewBox="0 0 88 76" className="h-[68px] w-[78px] shrink-0" aria-hidden>
-      <rect x="34" y="6" width="40" height="48" rx="8" className="fill-surface-2" />
-      <rect x="10" y="24" width="52" height="36" rx="8" className="fill-surface-3" />
-      <rect x="38" y="24" width="24" height="24" rx="6" className="fill-accent" />
+      <rect x="34" y="6" width="40" height="48" rx="10" className="fill-surface-2" />
+      <rect x="10" y="24" width="52" height="36" rx="10" className="fill-surface-3" />
+      <rect x="38" y="24" width="24" height="24" rx="7" className="fill-accent" />
       <path d="M50 31v10M45 36h10" className="stroke-on-accent" strokeWidth="2.2" strokeLinecap="round" />
       <rect x="16" y="48" width="12" height="3" rx="1.5" className="fill-surface" />
       <rect x="31" y="48" width="8" height="3" rx="1.5" className="fill-surface" />
@@ -686,7 +737,7 @@ function MenuRow({
       disabled={disabled}
       onClick={onClick}
       className={
-        'flex min-h-[52px] w-full items-center gap-3.5 rounded-[16px] border border-line px-3.5 py-3 text-left transition-colors disabled:opacity-50 touch-manipulation ' +
+        'flex min-h-[54px] w-full items-center gap-3.5 rounded-[18px] border border-line px-3.5 py-3 text-left transition-colors disabled:opacity-50 touch-manipulation ' +
         (tone === 'danger'
           ? 'bg-surface-2 text-ink hover:bg-surface-3'
           : 'bg-surface text-ink hover:bg-surface-2 active:bg-surface-3')

@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import { cx } from '@/shared/utils/cx';
 
 export function SheetActionRow({
@@ -15,13 +16,14 @@ export function SheetActionRow({
         type="button"
         onClick={onClick}
         className={cx(
-          'flex min-h-[44px] w-full items-center rounded-[12px] px-3 py-3 text-left text-[14px] transition-colors touch-manipulation',
+          'flex min-h-[50px] w-full items-center justify-between gap-3 rounded-[16px] border border-line px-4 py-3 text-left text-[14.5px] font-semibold transition-colors touch-manipulation',
           tone === 'danger'
-            ? 'text-danger hover:bg-danger/10 active:bg-danger/15'
-            : 'text-ink hover:bg-surface-2 active:bg-surface-3',
+            ? 'bg-surface-2 text-ink hover:bg-surface-3'
+            : 'bg-surface text-ink hover:bg-surface-2 active:bg-surface-3',
         )}
       >
-        {label}
+        <span className="truncate">{label}</span>
+        <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
       </button>
     </li>
   );

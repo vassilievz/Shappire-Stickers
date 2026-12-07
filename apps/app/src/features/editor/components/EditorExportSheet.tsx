@@ -136,9 +136,9 @@ export function EditorExportSheet({ open, onClose, onExportSuccess }: EditorExpo
                         useEditorStore.getState().setPackId(pack.id);
                       }}
                       className={cx(
-                        'flex w-full items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all duration-150',
+                        'flex w-full items-center gap-3 rounded-[18px] border px-3.5 py-3 text-left transition-all duration-150',
                         active
-                          ? 'border-focus bg-surface-2 shadow-[0_0_12px_rgba(255,255,255,0.08)] ring-1 ring-focus/40'
+                          ? 'border-ink bg-surface-2'
                           : 'border-line bg-surface hover:bg-surface-2/70',
                         full && 'opacity-50',
                       )}
@@ -146,13 +146,13 @@ export function EditorExportSheet({ open, onClose, onExportSuccess }: EditorExpo
                       <span
                         className={cx(
                           'flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
-                          active ? 'border-focus bg-focus text-on-accent' : 'border-line bg-surface-2',
+                          active ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface-2',
                         )}
                       >
                         {active ? <Check className="size-3.5 stroke-[3]" aria-hidden /> : null}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-medium text-ink">{pack.name}</span>
+                        <span className="block truncate text-[14.5px] font-semibold text-ink">{pack.name}</span>
                         <span className="mt-0.5 block truncate text-[12px] text-ink-muted">
                           {pack.stickers.length} / {WHATSAPP_LIMITS.MAX_STICKERS_PER_PACK}
                           {full ? ` · ${t('editor.export.full')}` : ` · ${formatBytes(pack.stickers.reduce((sum, s) => sum + s.sizeBytes, 0))}`}

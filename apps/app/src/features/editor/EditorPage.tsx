@@ -221,7 +221,7 @@ export function EditorPage() {
   const isEmpty = elements.length === 0;
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-app">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-surface-2">
       <EditorHeader
         projectName={projectName}
         dirty={dirty}
@@ -237,12 +237,12 @@ export function EditorPage() {
         onExport={() => setExportOpen(true)}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-2 px-3 pt-2">
-        <div className="flex items-center gap-1 rounded-full border border-line bg-surface px-1 py-0.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-3 pt-2.5">
+        <div className="flex items-center gap-0.5 rounded-full border border-line bg-surface px-1 py-0.5 shadow-xs">
           <IconButton label={t('editor.toolbar.zoomOut')} size="sm" onClick={() => zoomBy(1 / 1.25)}>
             <Minus className="size-4" aria-hidden />
           </IconButton>
-          <span className="min-w-[46px] text-center text-[12px] font-medium tabular-nums text-ink-soft">
+          <span className="min-w-[44px] text-center text-[12px] font-semibold tabular-nums text-ink">
             {Math.round(viewport.zoom * 100)}%
           </span>
           <IconButton label={t('editor.toolbar.zoomIn')} size="sm" onClick={() => zoomBy(1.25)}>
@@ -250,12 +250,13 @@ export function EditorPage() {
           </IconButton>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <IconButton
             label={t('editor.toolbar.safeArea')}
             size="sm"
             active={showSafeArea}
             onClick={() => setShowSafeArea((prev) => !prev)}
+            className="border border-line bg-surface shadow-xs"
           >
             <ShieldCheck className="size-4" aria-hidden />
           </IconButton>
@@ -264,6 +265,7 @@ export function EditorPage() {
             size="sm"
             onClick={() => setLayersOpen(true)}
             icon={<Layers className="size-4" aria-hidden />}
+            className="shadow-xs"
           >
             {t('editor.toolbar.layers')}
           </Button>
@@ -272,6 +274,7 @@ export function EditorPage() {
             size="sm"
             onClick={() => setPropertiesOpen(true)}
             icon={<Boxes className="size-4" aria-hidden />}
+            className="shadow-xs"
           >
             {t('editor.toolbar.adjustments')}
           </Button>

@@ -61,19 +61,24 @@ export function SettingsOtaSection() {
   };
 
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2.5">
       <GroupLabel>{t('settings.updates')}</GroupLabel>
-      <SettingsCard>
-        <p className="border-b border-line/60 px-4 py-2.5 text-[12px] leading-relaxed text-ink-muted">
-          {t('settings.updatesDesc')}
-        </p>
-        <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-[13px] text-ink-soft">{t('settings.currentVersion')}</span>
+      <SettingsCard className="p-4 flex flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
+              <RefreshCw className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[14px] font-semibold text-ink">{t('settings.currentVersion')}</p>
+              <p className="text-[12px] text-ink-muted truncate">{t('settings.updatesDesc')}</p>
+            </div>
+          </div>
           <Badge tone="neutral">v{deviceVersion ?? APP_INFO.version}</Badge>
         </div>
 
         {showStatusDetail ? (
-          <p className="border-t border-line/60 px-4 py-2.5 text-[12px] leading-relaxed text-ink-muted">
+          <p className="rounded-[14px] bg-surface-2 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-soft">
             {otaState === 'checking' && t('settings.checkingUpdates')}
             {otaState === 'downloading' && t('settings.downloadingUpdate')}
             {otaState === 'available' && `${t('settings.updateAvailable')} (v${otaVersion ?? '?'})`}
@@ -82,38 +87,36 @@ export function SettingsOtaSection() {
           </p>
         ) : null}
 
-        <div className="border-t border-line/60 p-3">
-          {otaState === 'available' || otaState === 'downloading' ? (
-            <Button
-              variant="primary"
-              fullWidth
-              loading={otaState === 'downloading'}
-              onClick={() => void handleDownload()}
-              icon={<Download className="size-4" aria-hidden />}
-            >
-              {otaState === 'downloading' ? t('settings.downloadingUpdate') : t('settings.updateNow')}
-            </Button>
-          ) : otaState === 'ready' ? (
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={() => void applyOta()}
-              icon={<RefreshCw className="size-4" aria-hidden />}
-            >
-              {t('settings.restartNow')}
-            </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              fullWidth
-              loading={otaState === 'checking'}
-              onClick={() => void handleCheck()}
-              icon={<RefreshCw className="size-4" aria-hidden />}
-            >
-              {t('settings.checkForUpdates')}
-            </Button>
-          )}
-        </div>
+        {otaState === 'available' || otaState === 'downloading' ? (
+          <Button
+            variant="primary"
+            fullWidth
+            loading={otaState === 'downloading'}
+            onClick={() => void handleDownload()}
+            icon={<Download className="size-4" aria-hidden />}
+          >
+            {otaState === 'downloading' ? t('settings.downloadingUpdate') : t('settings.updateNow')}
+          </Button>
+        ) : otaState === 'ready' ? (
+          <Button
+            variant="primary"
+            fullWidth
+            onClick={() => void applyOta()}
+            icon={<RefreshCw className="size-4" aria-hidden />}
+          >
+            {t('settings.restartNow')}
+          </Button>
+        ) : (
+          <Button
+            variant="secondary"
+            fullWidth
+            loading={otaState === 'checking'}
+            onClick={() => void handleCheck()}
+            icon={<RefreshCw className="size-4" aria-hidden />}
+          >
+            {t('settings.checkForUpdates')}
+          </Button>
+        )}
       </SettingsCard>
     </section>
   );

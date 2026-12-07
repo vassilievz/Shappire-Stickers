@@ -1,5 +1,6 @@
+import { Package } from 'lucide-react';
 import { Badge } from '@/shared/components/primitives';
-import { BlurFade } from '@/shared/components/motion';
+import { WHATSAPP_LIMITS } from '@/config/whatsapp';
 import type { StickerPack } from '@/domain/stickerPack';
 import type { ValidationResult } from '@/domain/validation/whatsappRules';
 import { useTranslation } from '@/i18n';
@@ -15,37 +16,56 @@ export function PackDetailStatsCard({
   rulesValidation: ValidationResult | null;
 }) {
   const { t } = useTranslation();
+  const min = WHATSAPP_LIMITS.MIN_STICKERS_PER_PACK;
+  const max = WHATSAPP_LIMITS.MAX_STICKERS_PER_PACK;
+  const count = pack.stickers.length;
+  const progress = Math.min(100, Math.round((count / min) * 100));
 
   return (
-    <BlurFade durationMs={280} delayMs={60}>
-      <section className="flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4">
-        <span className="checkerboard size-16 shrink-0 overflow-hidden rounded-[12px] border border-line">
+    <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+      <div className="flex items-center gap-4">
+        <span className="checkerboard flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-2">
           {pack.trayImage ? (
             <StickerPreview
               packId={pack.id}
               fileName={pack.trayImage.fileName}
               className="size-full object-contain"
             />
-          ) : null}
+          ) : (
+            <Package className="size-6 text-ink-muted" aria-hidden />
+          )}
         </span>
+
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="neutral">{t('packDetail.stickersBadge', { count: pack.stickers.length })}</Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone={packReady ? 'success' : 'neutral'}>
+              {packReady ? t('packDetail.readyToSend') : t('packDetail.pending')}
+            </Badge>
             {pack.stickerType === 'animated' ? (
               <Badge tone="neutral">{t('packDetail.animatedBadge')}</Badge>
             ) : null}
             <Badge tone="neutral">v{pack.imageDataVersion}</Badge>
-            <Badge tone={packReady ? 'success' : 'warning'}>
-              {packReady ? t('packDetail.readyToSend') : t('packDetail.pending')}
-            </Badge>
           </div>
-          <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
-            {packReady
-              ? t('packDetail.meetsRequirements')
-              : (rulesValidation?.errors[0]?.message ?? t('packDetail.pending'))}
+          <p className="mt-2 text-[22px] font-bold tabular-nums leading-none tracking-[-0.02em] text-ink">
+            {count}{' '}
+            <span className="text-[14px] font-medium text-ink-muted">/ {max}</span>
           </p>
         </div>
-      </section>
-    </BlurFade>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-surface-3">
+          <div
+            className="h-full rounded-full bg-accent transition-[width] duration-300"
+            style={{ width: `${Math.max(progress, 6)}%` }}
+          />
+        </div>
+        <p className="text-[12.5px] leading-relaxed text-ink-muted">
+          {packReady
+            ? t('packDetail.meetsRequirements')
+            : (rulesValidation?.errors[0]?.message ?? t('packDetail.pending'))}
+        </p>
+      </div>
+    </section>
   );
 }
