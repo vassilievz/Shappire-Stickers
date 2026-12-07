@@ -52,95 +52,85 @@ export function AppSplashScreen({ isReady }: AppSplashScreenProps) {
     <aside
       aria-label={t('common.loadingApp')}
       className={cx(
-        'fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#08090b] select-none',
+        'fixed inset-0 z-[100] flex flex-col items-center justify-center bg-app select-none',
         'transition-[opacity,transform] duration-[320ms] ease-out',
         fadingOut && 'pointer-events-none scale-[1.02] opacity-0',
       )}
     >
-      <DotPattern className="opacity-20" />
+      <DotPattern className="opacity-[0.06]" />
 
       <div className="relative flex flex-col items-center gap-5">
-        {/* Emblema vetorial e animação de carregamento (100% código/CSS, sem PNG/GIF) */}
+        {/* Emblema vetorial monocromático */}
         <div className="relative flex size-20 items-center justify-center">
-          {/* Halo sutil de iluminação de fundo */}
-          <div
-            aria-hidden
-            className="absolute -inset-4 rounded-full bg-white/[0.04] blur-xl animate-[splash-halo_2.4s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
-          />
-
-          {/* Anel orbital suave de carregamento em rotação contínua */}
           <svg
             viewBox="0 0 64 64"
-            className="size-20 animate-spin motion-reduce:animate-none [animation-duration:2.8s]"
+            className="size-20 animate-spin motion-reduce:animate-none [animation-duration:2.6s]"
             aria-hidden
           >
             <circle
               cx="32"
               cy="32"
               r="27"
-              className="stroke-white/10"
-              strokeWidth="1.5"
+              className="stroke-line"
+              strokeWidth="2"
               fill="none"
             />
             <circle
               cx="32"
               cy="32"
               r="27"
-              className="stroke-white/85"
-              strokeWidth="2"
+              className="stroke-ink"
+              strokeWidth="2.2"
               strokeDasharray="42 128"
               strokeLinecap="round"
               fill="none"
             />
           </svg>
 
-          {/* Cristal Shappire lapidado minimalista com pulso sutil */}
           <div
             aria-hidden
             className="absolute inset-0 flex items-center justify-center animate-[splash-pulse_2s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
           >
             <svg
               viewBox="0 0 32 32"
-              className="size-7 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.35)]"
+              className="size-7 text-ink"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
                 d="M9 7L23 7L28 14L16 27L4 14L9 7Z"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.9"
                 strokeLinejoin="round"
               />
               <path
                 d="M4 14H28"
                 stroke="currentColor"
-                strokeWidth="1.2"
-                strokeOpacity="0.5"
+                strokeWidth="1.3"
+                strokeOpacity="0.4"
               />
               <path
                 d="M9 7L13 14L16 27L19 14L23 7"
                 stroke="currentColor"
-                strokeWidth="1.2"
-                strokeOpacity="0.5"
+                strokeWidth="1.3"
+                strokeOpacity="0.4"
                 strokeLinejoin="round"
               />
             </svg>
           </div>
         </div>
 
-        {/* Wordmark */}
         <div className="animate-blur-fade flex flex-col items-center gap-1.5 text-center [animation-delay:120ms]">
-          <h1 className="text-[17px] font-bold uppercase tracking-[0.24em] text-[#f5f6f8]">
+          <h1 className="text-[17px] font-bold tracking-[-0.02em] text-ink">
             Shappire Stickers
           </h1>
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#757b86]">
+          <p className="text-[12px] font-medium text-ink-muted">
             {t('app.tagline')}
           </p>
         </div>
 
-        {/* Linha de luz monocromática */}
-        <div className="mt-3 h-[2px] w-24 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-full -translate-x-full animate-[shimmer-sweep_1.4s_linear_infinite] bg-gradient-to-r from-transparent via-white/70 to-transparent motion-reduce:animate-none" />
+        <div className="mt-2 h-[3px] w-24 overflow-hidden rounded-full bg-surface-3">
+          <div className="h-full w-full -translate-x-full animate-[shimmer-sweep_1.4s_linear_infinite] bg-gradient-to-r from-transparent via-ink to-transparent motion-reduce:animate-none" />
         </div>
       </div>
     </aside>

@@ -29,7 +29,7 @@ export function Field({ label, hint, error, htmlFor, children, className }: Fiel
 }
 
 const CONTROL_CLASS =
-  'w-full rounded-[var(--radius-control)] border border-line bg-surface-2 px-3.5 text-[14px] text-ink placeholder:text-ink-muted transition-colors focus:border-focus/60 focus:bg-surface-3';
+  'w-full rounded-[var(--radius-control)] border border-transparent bg-surface-2 px-3.5 text-[14px] text-ink placeholder:text-ink-muted transition-colors focus:border-ink/25 focus:bg-surface';
 
 export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string;
@@ -199,7 +199,7 @@ export function SegmentedControl<T extends string>({
       <div
         role="radiogroup"
         aria-label={label}
-        className="flex rounded-[var(--radius-control)] border border-line bg-surface-2 p-1"
+        className="flex rounded-full bg-surface-2 p-1"
       >
         {options.map((option) => {
           const active = option.value === value;
@@ -211,10 +211,10 @@ export function SegmentedControl<T extends string>({
               aria-checked={active}
               onClick={() => onChange(option.value)}
               className={cx(
-                'flex-1 rounded-[9px] px-3 py-2 text-[13px] font-semibold transition-all duration-150',
+                'flex-1 rounded-full px-3 py-2 text-[13px] font-semibold transition-all duration-150',
                 active
-                  ? 'bg-accent text-on-accent shadow-[0_2px_8px_rgba(255,255,255,0.12)] ring-1 ring-white/20'
-                  : 'text-ink-soft hover:text-ink hover:bg-surface-3/50',
+                  ? 'bg-accent text-on-accent shadow-xs'
+                  : 'text-ink-muted hover:text-ink',
               )}
             >
               {option.label}
@@ -253,16 +253,16 @@ export function SwitchField({ label, description, checked, onChange }: SwitchFie
       </span>
       <span
         className={cx(
-          'relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-200',
+          'relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200',
           checked
-            ? 'border-focus bg-focus shadow-[0_0_10px_rgba(255,255,255,0.35)]'
-            : 'border-line bg-surface-3',
+            ? 'bg-accent'
+            : 'bg-surface-3',
         )}
       >
         <span
           className={cx(
-            'absolute top-[1px] size-5 rounded-full transition-transform duration-200 shadow-md',
-            checked ? 'translate-x-[21px] bg-on-accent' : 'translate-x-[1px] bg-ink-muted/80',
+            'absolute top-[2px] size-5 rounded-full transition-transform duration-200 shadow-xs',
+            checked ? 'translate-x-[22px] bg-on-accent' : 'translate-x-[2px] bg-surface',
           )}
         />
       </span>

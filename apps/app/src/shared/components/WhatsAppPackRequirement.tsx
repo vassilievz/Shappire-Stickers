@@ -43,21 +43,21 @@ export function WhatsAppPackRequirementCallout({
   return (
     <div
       className={cx(
-        'flex gap-3 rounded-[var(--radius-card)] border border-line bg-surface-2/60 p-3.5 sm:p-4',
+        'flex gap-3.5 rounded-[var(--radius-card)] bg-surface-2 p-4',
         className,
       )}
     >
       <span
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-accent/10 text-accent"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-ink"
         aria-hidden
       >
         <MessageCircle className="size-4" strokeWidth={2.2} />
       </span>
       <div className="min-w-0 flex flex-col gap-1">
-        <p className="text-[13px] font-semibold leading-snug text-ink">
+        <p className="text-[14px] font-semibold leading-snug text-ink">
           {t('whatsapp.minPackRuleTitle', { min })}
         </p>
-        <p className="text-[12px] leading-relaxed text-ink-muted">
+        <p className="text-[12.5px] leading-relaxed text-ink-muted">
           {t('whatsapp.minPackRuleBody', { min, max })}
         </p>
       </div>
@@ -90,7 +90,7 @@ export function PackWhatsAppProgressBar({
             })}
       </span>
       <div
-        className="h-1 w-full overflow-hidden rounded-full bg-surface-3"
+        className="h-2 w-full overflow-hidden rounded-full bg-surface-3"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={min}
@@ -98,7 +98,7 @@ export function PackWhatsAppProgressBar({
         aria-label={t('whatsapp.packProgressAria', { count, min })}
       >
         <div
-          className={cx('h-full rounded-full transition-[width] duration-300', ready ? 'bg-success' : 'bg-accent')}
+          className="h-full rounded-full bg-accent transition-[width] duration-300"
           style={{ width: `${progress}%` }}
         />
       </div>

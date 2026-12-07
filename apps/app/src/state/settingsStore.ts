@@ -32,7 +32,7 @@ export function applyTheme(theme: AppSettings['theme']): void {
   const resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
   root.dataset.theme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#08090b' : '#f6f7f9');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0a0b0d' : '#ffffff');
 }
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({

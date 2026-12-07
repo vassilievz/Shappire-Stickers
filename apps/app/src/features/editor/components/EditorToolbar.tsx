@@ -99,10 +99,10 @@ export function EditorToolbar({
                 title={label}
                 onClick={() => onSelectTool(toolId)}
                 className={cx(
-                  'flex min-w-[52px] flex-1 flex-col items-center gap-1 rounded-[12px] px-1 py-2 transition-all duration-150 touch-manipulation',
+                  'flex min-w-[52px] flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 transition-all duration-150 touch-manipulation',
                   active
-                    ? 'bg-surface-3 text-ink shadow-[0_2px_8px_rgba(255,255,255,0.06)] ring-1 ring-white/15'
-                    : 'text-ink-muted hover:text-ink-soft hover:bg-surface-2/60',
+                    ? 'bg-accent text-on-accent'
+                    : 'text-ink-muted hover:text-ink hover:bg-surface-2',
                 )}
               >
                 <Icon className="size-[19px]" aria-hidden />

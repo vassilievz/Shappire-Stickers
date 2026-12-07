@@ -20,48 +20,49 @@
   --font-sans:
     'Inter', 'Segoe UI', system-ui, -apple-system, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
 
-  --radius-card: 18px;
-  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-control: 14px;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root,
-[data-theme='dark'] {
-  --sh-app: #08090b;
-  --sh-surface: #111215;
-  --sh-surface-2: #16181d;
-  --sh-surface-3: #1f2229;
-  --sh-line: rgba(255, 255, 255, 0.08);
-  --sh-ink: #f5f6f8;
-  --sh-ink-soft: #b8bdc7;
-  --sh-ink-muted: #757b86;
-  --sh-accent: #f5f6f8;
-  --sh-on-accent: #08090b;
-  --sh-focus: #ffffff;
-  --sh-danger: #f87171;
-  --sh-success: #4ade80;
-  --sh-warning: #fbbf24;
-  --shell-nav-height: 3.625rem;
-  color-scheme: dark;
+[data-theme='light'] {
+  --sh-app: #ffffff;
+  --sh-surface: #ffffff;
+  --sh-surface-2: #f2f4f7;
+  --sh-surface-3: #e6e8ec;
+  --sh-line: #e6e8ec;
+  --sh-ink: #0a0b0d;
+  --sh-ink-soft: #3d424d;
+  --sh-ink-muted: #5b616e;
+  --sh-accent: #0a0b0d;
+  --sh-on-accent: #ffffff;
+  --sh-focus: #0a0b0d;
+  --sh-danger: #1f2329;
+  --sh-success: #0a0b0d;
+  --sh-warning: #4b505c;
+  --shell-nav-height: 4rem;
+  color-scheme: light;
 }
 
-[data-theme='light'] {
-  --sh-app: #f5f6f8;
-  --sh-surface: #ffffff;
-  --sh-surface-2: #ededf1;
-  --sh-surface-3: #e2e4e9;
-  --sh-line: rgba(10, 11, 13, 0.1);
-  --sh-ink: #0d0f12;
-  --sh-ink-soft: #424750;
-  --sh-ink-muted: #717782;
-  --sh-accent: #0d0f12;
-  --sh-on-accent: #ffffff;
-  --sh-focus: #0d0f12;
-  --sh-danger: #dc2626;
-  --sh-success: #16a34a;
-  --sh-warning: #d97706;
-  color-scheme: light;
+[data-theme='dark'] {
+  --sh-app: #0a0b0d;
+  --sh-surface: #121418;
+  --sh-surface-2: #1a1d24;
+  --sh-surface-3: #242832;
+  --sh-line: rgba(255, 255, 255, 0.1);
+  --sh-ink: #ffffff;
+  --sh-ink-soft: #c7ccd6;
+  --sh-ink-muted: #8a919e;
+  --sh-accent: #ffffff;
+  --sh-on-accent: #0a0b0d;
+  --sh-focus: #ffffff;
+  --sh-danger: #e5e7eb;
+  --sh-success: #ffffff;
+  --sh-warning: #b8bdc7;
+  --shell-nav-height: 4rem;
+  color-scheme: dark;
 }
 
 html {
@@ -118,10 +119,10 @@ select {
 
 .checkerboard {
   background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+    linear-gradient(45deg, rgba(10, 11, 13, 0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(10, 11, 13, 0.05) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(10, 11, 13, 0.05) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(10, 11, 13, 0.05) 75%);
   background-size: 16px 16px;
   background-position:
     0 0,
@@ -130,12 +131,12 @@ select {
     -8px 0;
 }
 
-[data-theme='light'] .checkerboard {
+[data-theme='dark'] .checkerboard {
   background-image:
-    linear-gradient(45deg, rgba(0, 0, 0, 0.06) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.06) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.06) 75%);
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
 }
 
 .no-scrollbar {

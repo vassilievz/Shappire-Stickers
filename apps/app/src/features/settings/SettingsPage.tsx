@@ -45,8 +45,8 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-6 pb-12 animate-fade-in">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">{t('settings.title')}</h1>
-        <p className="text-sm text-ink-muted">{t('settings.subtitle')}</p>
+        <h1 className="text-[26px] font-bold tracking-[-0.025em] text-ink">{t('settings.title')}</h1>
+        <p className="text-[14px] text-ink-muted">{t('settings.subtitle')}</p>
       </header>
 
       <section className="flex flex-col gap-2">
@@ -55,15 +55,18 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setLangSheetOpen(true)}
-            className="flex w-full items-center justify-between border-b border-line/60 px-4 py-3 text-left transition-colors hover:bg-surface-2 active:bg-surface-3 cursor-pointer"
+            className="flex w-full items-center justify-between border-b border-line px-4 py-3.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-3 cursor-pointer"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="text-[20px] leading-none select-none shrink-0" aria-hidden>
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[18px] leading-none select-none"
+                aria-hidden
+              >
                 {currentLang.flag}
               </span>
               <div className="flex flex-col min-w-0">
-                <span className="text-[13.5px] font-medium text-ink">{t('settings.language')}</span>
-                <span className="text-[11.5px] text-ink-muted">{currentLang.label}</span>
+                <span className="text-[14.5px] font-semibold text-ink">{t('settings.language')}</span>
+                <span className="text-[12.5px] text-ink-muted">{currentLang.label}</span>
               </div>
             </div>
             <ChevronDown className="size-4 shrink-0 text-ink-muted" aria-hidden />
@@ -164,9 +167,9 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => handleSelectLanguage(item.value)}
                 className={cx(
-                  'flex w-full items-center justify-between rounded-[var(--radius-control)] px-3.5 py-3 text-left transition-all',
+                  'flex w-full items-center justify-between rounded-[16px] px-3.5 py-3 text-left transition-all',
                   isSelected
-                    ? 'bg-surface-3 text-ink ring-1 ring-white/15'
+                    ? 'bg-surface-2 text-ink ring-1 ring-ink/15'
                     : 'text-ink-soft hover:bg-surface-2 hover:text-ink active:bg-surface-3',
                 )}
               >

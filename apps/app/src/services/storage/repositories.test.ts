@@ -174,7 +174,7 @@ describe('settingsRepository', () => {
       JSON.stringify({ schemaVersion: 1, settings: { theme: 'neon', authorName: 'Ana' } }),
     );
     const settings = await loadSettings();
-    expect(settings.theme).toBe('dark');
+    expect(settings.theme).toBe('light');
     expect('authorName' in settings).toBe(false);
   });
 });

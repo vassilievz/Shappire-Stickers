@@ -25,8 +25,8 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'dark',
-  language: 'en',
+  theme: 'light',
+  language: 'pt-BR',
   defaultPackId: null,
   showTransparencyGrid: true,
   confirmDestructiveActions: true,

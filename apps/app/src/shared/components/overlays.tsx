@@ -47,14 +47,14 @@ export function Modal({ open, title, description, onClose, children, footer }: M
       <button
         type="button"
         aria-label={t('common.close')}
-        className="absolute inset-0 bg-black/75 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[90dvh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface shadow-[0_24px_60px_rgba(0,0,0,0.6)] animate-fade-in-up"
+        className="relative max-h-[90dvh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-[24px] border border-line bg-surface shadow-[0_24px_60px_rgba(0,0,0,0.18)] animate-fade-in-up"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-surface/95 px-5 pt-5 pb-2 backdrop-blur">
@@ -159,14 +159,14 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
       <button
         type="button"
         aria-label={t('common.close')}
-        className="absolute inset-0 bg-black/75 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title ?? t('common.panel')}
-        className="relative max-h-[88dvh] w-full max-w-[720px] mx-auto overflow-y-auto overscroll-contain rounded-t-[22px] border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom,0px)+24px)] shadow-[0_-12px_36px_rgba(0,0,0,0.5)] animate-fade-in-up"
+        className="relative max-h-[88dvh] w-full max-w-[720px] mx-auto overflow-y-auto overscroll-contain rounded-t-[26px] border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom,0px)+24px)] shadow-[0_-12px_36px_rgba(0,0,0,0.14)] animate-fade-in-up"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         <div className="sticky top-0 z-10 bg-surface/95 backdrop-blur px-5 pb-3 pt-3">
@@ -193,10 +193,10 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
 }
 
 const TOAST_TONES: Record<ToastKind, string> = {
-  info: 'border-line bg-surface-2 text-ink',
-  success: 'border-white/20 bg-surface-3 text-ink',
-  warning: 'border-warning/30 bg-surface-2 text-ink',
-  error: 'border-danger/30 bg-surface-2 text-ink',
+  info: 'border-transparent bg-accent text-on-accent',
+  success: 'border-transparent bg-accent text-on-accent',
+  warning: 'border-line bg-surface-2 text-ink',
+  error: 'border-ink/25 bg-surface-2 text-ink',
 };
 
 export function ToastHost() {
@@ -252,22 +252,22 @@ export function ToastHost() {
                   : t('common.toastError')
           }
           className={cx(
-            'pointer-events-auto flex w-full max-w-[440px] items-start gap-2.5 rounded-[14px] border px-3.5 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] animate-toast-in',
+            'pointer-events-auto flex w-full max-w-[440px] items-start gap-2.5 rounded-full border px-4 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.18)] animate-toast-in',
             TOAST_TONES[toast.kind],
           )}
         >
           <span className="mt-0.5 shrink-0">
             {toast.kind === 'success' ? (
-              <Check className="size-4 text-ink" aria-hidden />
+              <Check className="size-4 text-current" aria-hidden />
             ) : toast.kind === 'error' ? (
-              <XCircle className="size-4 text-danger" aria-hidden />
+              <XCircle className="size-4 text-current" aria-hidden />
             ) : toast.kind === 'warning' ? (
-              <AlertTriangle className="size-4 text-warning" aria-hidden />
+              <AlertTriangle className="size-4 text-current" aria-hidden />
             ) : (
-              <Info className="size-4 text-ink-muted" aria-hidden />
+              <Info className="size-4 text-current" aria-hidden />
             )}
           </span>
-          <p className="flex-1 text-[13px] leading-snug text-ink">{toast.message}</p>
+          <p className="flex-1 text-[13px] font-medium leading-snug text-current">{toast.message}</p>
           <button
             type="button"
             onClick={() => dismiss(toast.id)}

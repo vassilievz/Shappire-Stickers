@@ -37,9 +37,9 @@ export function PackDetailWhatsAppSection({
       />
 
       {nativeValidation && nativeValidation.length > 0 ? (
-        <ul className="rounded-[var(--radius-control)] border border-warning/30 bg-warning/10 px-3.5 py-3">
+        <ul className="rounded-[var(--radius-control)] border border-line bg-surface-2 px-3.5 py-3">
           {nativeValidation.map((message) => (
-            <li key={message} className="text-[12px] leading-relaxed text-warning">
+            <li key={message} className="text-[12px] leading-relaxed text-ink">
               • {message}
             </li>
           ))}
@@ -61,7 +61,7 @@ export function PackDetailWhatsAppSection({
       ) : null}
 
       {addedState && (addedState.consumer || addedState.business) ? (
-        <p className="flex items-center gap-2 text-[12px] text-success">
+        <p className="flex items-center gap-2 text-[12.5px] font-medium text-ink">
           <Check className="size-3.5" aria-hidden />
           {addedState.consumer && addedState.business
             ? t('packDetail.alreadyAddedBoth')

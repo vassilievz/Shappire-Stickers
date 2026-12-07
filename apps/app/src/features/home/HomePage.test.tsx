@@ -26,7 +26,7 @@ describe('HomePage', () => {
       </HashRouter>,
     );
 
-    expect(screen.getByRole('button', { name: /criar figurinha|create sticker/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /criar figurinha|create sticker/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /novo pacote|new pack/i }).length).toBeGreaterThan(0);
   });
 });

@@ -34,11 +34,11 @@ export function AppShell() {
 
       <nav
         aria-label={t('common.mainNavigation')}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md safe-bottom"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-app/95 backdrop-blur-md safe-bottom"
         style={{ height: 'calc(var(--shell-nav-height) + env(safe-area-inset-bottom, 0px))' }}
       >
         <ul
-          className="mx-auto flex h-[var(--shell-nav-height)] w-full max-w-[768px] lg:max-w-[840px] items-stretch justify-between gap-0 px-1"
+          className="mx-auto flex h-[var(--shell-nav-height)] w-full max-w-[768px] lg:max-w-[840px] items-center justify-around gap-1 px-3"
         >
           {MAIN_NAV.map((item) => {
             const Icon = item.icon;
@@ -48,14 +48,12 @@ export function AppShell() {
                   <button
                     type="button"
                     onClick={startEditor}
-                    className="flex h-full min-h-[44px] w-full flex-col items-center justify-center gap-0.5 px-1 py-1 text-ink-muted transition-colors duration-150 hover:text-ink-soft active:scale-[0.98] select-none touch-manipulation"
+                    className="flex h-full min-h-[44px] w-full flex-col items-center justify-center gap-1 px-1 py-1 text-ink-muted transition-colors duration-150 hover:text-ink active:scale-[0.96] select-none touch-manipulation"
                   >
-                    <span className="flex h-8 w-14 max-w-full items-center justify-center rounded-full bg-transparent">
-                      <Icon className="size-5" aria-hidden strokeWidth={1.85} />
+                    <span className="flex h-9 w-12 items-center justify-center rounded-full bg-transparent">
+                      <Icon className="size-[22px]" aria-hidden strokeWidth={1.9} />
                     </span>
-                    <span className="max-w-full truncate text-center text-[11px] font-medium leading-none">
-                      {t(item.labelKey)}
-                    </span>
+                    <span className="sr-only">{t(item.labelKey)}</span>
                   </button>
                 </li>
               );
@@ -68,8 +66,8 @@ export function AppShell() {
                   end={item.end}
                   className={({ isActive }) =>
                     cx(
-                      'flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 px-1 py-1 transition-colors duration-150 active:scale-[0.98] select-none touch-manipulation',
-                      isActive ? 'text-accent' : 'text-ink-muted hover:text-ink-soft',
+                      'flex h-full min-h-[44px] flex-col items-center justify-center gap-1 px-1 py-1 transition-colors duration-150 active:scale-[0.96] select-none touch-manipulation',
+                      isActive ? 'text-ink' : 'text-ink-muted hover:text-ink',
                     )
                   }
                 >
@@ -77,20 +75,17 @@ export function AppShell() {
                     <>
                       <span
                         className={cx(
-                          'flex h-8 w-14 max-w-full items-center justify-center rounded-full transition-colors duration-150',
-                          isActive ? 'bg-accent/15 text-accent' : 'bg-transparent',
+                          'flex h-9 w-12 items-center justify-center rounded-full transition-colors duration-150',
+                          isActive ? 'bg-surface-2 text-ink' : 'bg-transparent',
                         )}
                       >
-                        <Icon className="size-5" aria-hidden strokeWidth={isActive ? 2.25 : 1.85} />
+                        <Icon
+                          className="size-[22px]"
+                          aria-hidden
+                          strokeWidth={isActive ? 2.4 : 1.85}
+                        />
                       </span>
-                      <span
-                        className={cx(
-                          'max-w-full truncate text-center text-[11px] font-medium leading-none',
-                          isActive ? 'text-ink' : '',
-                        )}
-                      >
-                        {t(item.labelKey)}
-                      </span>
+                      <span className="sr-only">{t(item.labelKey)}</span>
                     </>
                   )}
                 </NavLink>

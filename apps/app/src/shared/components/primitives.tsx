@@ -18,16 +18,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-on-accent hover:opacity-90 active:opacity-80',
   secondary:
-    'bg-surface-2 text-ink border border-line hover:bg-surface-3 active:bg-surface-3',
+    'bg-surface-2 text-ink hover:bg-surface-3 active:bg-surface-3',
   ghost: 'bg-transparent text-ink-soft hover:bg-surface-2 active:bg-surface-3',
-  danger: 'bg-danger/12 text-danger border border-danger/30 hover:bg-danger/20',
-  quiet: 'bg-surface text-ink-soft border border-line hover:bg-surface-2',
+  danger: 'bg-surface-2 text-ink border border-ink/25 hover:bg-surface-3',
+  quiet: 'bg-surface text-ink border border-line hover:bg-surface-2 active:bg-surface-3',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-[13px] gap-1.5 rounded-[10px] relative after:absolute after:-inset-0.5 after:content-[""]',
-  md: 'h-11 min-h-[44px] px-4 text-sm gap-2 rounded-[var(--radius-control)]',
-  lg: 'h-13 min-h-[52px] px-5 text-[15px] gap-2.5 rounded-[14px]',
+  sm: 'h-9 px-3.5 text-[13px] gap-1.5 rounded-full relative after:absolute after:-inset-0.5 after:content-[""]',
+  md: 'h-11 min-h-[44px] px-5 text-[14px] gap-2 rounded-full',
+  lg: 'h-12 min-h-[48px] px-6 text-[15px] gap-2.5 rounded-full',
 };
 
 export function Button({
@@ -48,7 +48,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex items-center justify-center font-medium transition-[background-color,opacity,transform] duration-150 select-none touch-manipulation whitespace-nowrap',
+        'inline-flex items-center justify-center font-semibold transition-[background-color,opacity,transform] duration-150 select-none touch-manipulation whitespace-nowrap',
         'disabled:opacity-45 disabled:pointer-events-none active:scale-[0.985]',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
@@ -93,14 +93,14 @@ export function IconButton({
       title={label}
       aria-pressed={active}
       className={cx(
-        'inline-flex items-center justify-center rounded-[10px] transition-colors duration-150 touch-manipulation',
+        'inline-flex items-center justify-center rounded-full transition-colors duration-150 touch-manipulation',
         size === 'sm'
           ? 'size-9 min-h-[36px] min-w-[36px] relative after:absolute after:-inset-1 after:content-[""]'
           : 'size-11 min-h-[44px] min-w-[44px]',
         active
           ? 'bg-accent text-on-accent'
           : tone === 'danger'
-            ? 'text-danger hover:bg-danger/12 active:bg-danger/20'
+            ? 'text-ink hover:bg-surface-2 active:bg-surface-3'
             : 'text-ink-soft hover:bg-surface-2 active:bg-surface-3',
         className,
       )}
@@ -143,7 +143,7 @@ export function SectionTitle({
   return (
     <div className={cx('flex items-end justify-between gap-3', className)}>
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
         {description ? (
           <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{description}</p>
         ) : null}
@@ -161,16 +161,16 @@ export function Badge({
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'focus';
 }) {
   const tones: Record<string, string> = {
-    neutral: 'bg-surface-2 text-ink-soft border-line',
-    success: 'bg-success/12 text-success border-success/30',
-    warning: 'bg-warning/12 text-warning border-warning/30',
-    danger: 'bg-danger/12 text-danger border-danger/30',
-    focus: 'bg-focus/14 text-focus border-focus/30',
+    neutral: 'bg-surface-2 text-ink-soft border-transparent',
+    success: 'bg-accent text-on-accent border-transparent',
+    warning: 'bg-surface-2 text-ink border-line',
+    danger: 'bg-surface-2 text-ink border-ink/25',
+    focus: 'bg-accent text-on-accent border-transparent',
   };
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
         tones[tone],
       )}
     >
