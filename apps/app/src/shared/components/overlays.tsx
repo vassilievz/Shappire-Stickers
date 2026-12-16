@@ -9,7 +9,10 @@ import { lockBodyScroll, unlockBodyScroll } from '@/shared/utils/bodyScrollLock'
 
 function useOverlayBehavior(open: boolean, onClose?: () => void): void {
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return undefined;

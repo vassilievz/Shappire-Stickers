@@ -2,7 +2,6 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { House, Package, Plus, Settings, Volume2 } from 'lucide-react';
 import { cx } from '@/shared/utils/cx';
 import { useTranslation } from '@/i18n';
-import { useEditorStore } from '@/features/editor/store/editorStore';
 import { AppUpdateBanner } from '@/features/updates/AppUpdateBanner';
 
 const MAIN_NAV = [
@@ -17,9 +16,8 @@ export function AppShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const startEditor = () => {
-    useEditorStore.getState().openNewProject();
-    void navigate('/editor');
+  const startCreator = () => {
+    void navigate('/criar');
   };
 
   return (
@@ -48,7 +46,7 @@ export function AppShell() {
                 <li key="create" className="min-w-0 flex-1 flex justify-center">
                   <button
                     type="button"
-                    onClick={startEditor}
+                    onClick={startCreator}
                     className="flex min-h-[44px] flex-col items-center justify-center gap-1 px-2 py-1 text-ink transition-transform duration-150 active:scale-95 select-none touch-manipulation"
                   >
                     <span className="flex h-8 w-12 items-center justify-center rounded-full bg-accent text-on-accent shadow-xs">

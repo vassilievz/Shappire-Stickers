@@ -148,7 +148,12 @@ export const hi = {
     "addedToWhatsApp": "पैक WhatsApp में जोड़ा गया।",
     "soundBadge": "ध्वनि वाला स्टिकर",
     "playSound": "ध्वनि चलाएं",
-    "stopSound": "ध्वनि रोकें"
+    "stopSound": "ध्वनि रोकें",
+    "addSound": "ध्वनि जोड़ें",
+    "replaceSound": "ध्वनि बदलें",
+    "removeSound": "ध्वनि हटाएँ",
+    "soundUpdated": "स्टिकर की ध्वनि अपडेट हुई।",
+    "soundRemoved": "स्टिकर से ध्वनि हटाई गई।"
   },
   "whatsapp": {
     "minPackRuleTitle": "प्रति पैक कम से कम {min} स्टिकर",
@@ -168,7 +173,12 @@ export const hi = {
     "nameLabel": "पैक का नाम",
     "namePlaceholder": "उदा.: मज़ेदार मीम्स",
     "submit": "पैक बनाएं",
-    "createdSuccess": "पैक \"{name}\" बनाया गया।"
+    "createdSuccess": "पैक \"{name}\" बनाया गया।",
+    "trayLabel": "पैक आइकन (वैकल्पिक)",
+    "trayAutoHint": "खाली छोड़ने पर पहला स्टिकर आइकन बनेगा (96×96)।",
+    "trayChoose": "चुनें",
+    "trayChange": "बदलें",
+    "trayGestureHint": "आइकन सेट करने के लिए 1 उंगली से खींचें और 2 उंगलियों से ज़ूम/घुमाएँ।"
   },
   "editor": {
     "preparing": "एडिटर तैयार हो रहा है…",
@@ -517,7 +527,8 @@ export const hi = {
     "AUDIO_UNSUPPORTED": "यह डिवाइस ऑडियो प्रोसेसिंग का समर्थन नहीं करता।",
     "AUDIO_DECODE_FAILED": "इस वीडियो से ऑडियो नहीं पढ़ा जा सका। सुनिश्चित करें कि इसमें आवाज़ है।",
     "AUDIO_ENCODE_FAILED": "वीडियो की आवाज़ को Opus में बदला नहीं जा सका।",
-    "SOUND_TOO_LARGE": "ऑडियो WhatsApp की 256 KB सीमा से बड़ा है। छोटा हिस्सा चुनें।"
+    "SOUND_TOO_LARGE": "ऑडियो WhatsApp की 256 KB सीमा से बड़ा है। छोटा हिस्सा चुनें।",
+    "PACK_SOUND_NOT_ALLOWED": "यह पैक ध्वनि वाले स्टिकर स्वीकार नहीं करता। ध्वनि पैक चुनें।"
   },
   "sound": {
     "title": "ध्वनि वाले स्टिकर",
@@ -550,5 +561,112 @@ export const hi = {
     "statusEncodingSticker": "WebP स्टिकर बनाया जा रहा है…",
     "statusSaving": "पैक में सहेजा जा रहा है…",
     "createdToast": "ध्वनि वाला स्टिकर बन गया ({stickerSize} · ध्वनि {soundSize})।"
+  },
+  "packKind": {
+    "static": "स्थिर",
+    "animated": "एनिमेटेड",
+    "sound": "ध्वनि",
+    "staticShort": "स्थिर",
+    "animatedShort": "एनिमेटेड",
+    "staticDesc": "100 KB तक स्थिर WebP स्टिकर, बिना ध्वनि।",
+    "animatedDesc": "500 KB तक एनिमेटेड GIF/वीडियो स्टिकर, बिना ध्वनि।",
+    "soundDesc": "WhatsApp में बजने वाले 10 सेकंड तक Opus ऑडियो स्टिकर।",
+    "soundSubtypeHelp": "WhatsApp एक पैक में स्थिर और एनिमेटेड स्टिकर मिलाने की अनुमति नहीं देता। विज़ुअल प्रकार चुनें:"
+  },
+  "creator": {
+    "title": "स्टिकर बनाएँ",
+    "next": "आगे",
+    "undo": "पूर्ववत",
+    "redo": "पुनः करें",
+    "steps": {
+      "navAria": "निर्माण चरण",
+      "source": "मीडिया",
+      "frame": "फ़्रेम",
+      "trim": "काटें",
+      "edit": "संपादित",
+      "sound": "ध्वनि",
+      "finish": "सहेजें"
+    },
+    "source": {
+      "title": "मीडिया चुनें",
+      "subtitle": "स्टिकर बनाने के लिए फ़ोटो, GIF, वीडियो या कैमरा चुनें।",
+      "titleSound": "ध्वनि वाला स्टिकर बनाएँ",
+      "subtitleSound": "वीडियो चुनें या फ़ोटो/GIF के साथ अलग ऑडियो जोड़ें।",
+      "photo": "फ़ोटो",
+      "photoDesc": "PNG, JPEG या WebP",
+      "gif": "GIF",
+      "gifDesc": "लूप एनिमेशन",
+      "video": "वीडियो",
+      "videoDesc": "MP4, WebM या MOV",
+      "videoSoundDesc": "वीडियो की छवि और आवाज़",
+      "camera": "कैमरा",
+      "cameraDesc": "अभी फ़ोटो लें",
+      "separateAudio": "अलग ऑडियो फ़ाइल चुनें (वैकल्पिक)",
+      "separateAudioDesc": "MP3, WAV, M4A, OGG या Opus (10s तक)"
+    },
+    "frame": {
+      "title": "स्टिकर फ़्रेम करें",
+      "gestureHint": "1 उंगली से खींचें · 2 उंगलियों से ज़ूम व घुमाएँ · डबल टैप से रीसेट",
+      "stageAria": "स्टिकर फ़्रेम क्षेत्र",
+      "rotate90": "90 डिग्री घुमाएँ",
+      "reset": "रीसेट"
+    },
+    "trim": {
+      "title": "क्लिप चुनें",
+      "subtitle": "टाइमलाइन पर हैंडल खींचें (अधिकतम 10 सेकंड)।",
+      "selectedWindow": "क्लिप: {duration} (अधिकतम {max}s)",
+      "windowAria": "चयनित विंडो खिसकाएँ",
+      "waveformAria": "ऑडियो वेवफ़ॉर्म",
+      "gestureHint": "सफ़ेद हैंडल या बीच का हिस्सा खींचकर समय बदलें।",
+      "staticHint": "स्थिर स्टिकर का सही फ़्रेम चुनने के लिए सफ़ेद रेखा खींचें।"
+    },
+    "preview": {
+      "mute": "पूर्वावलोकन म्यूट करें",
+      "unmute": "पूर्वावलोकन ध्वनि चालू करें"
+    },
+    "edit": {
+      "outlineTool": "कटआउट",
+      "textTool": "टेक्स्ट",
+      "drawTool": "ड्रॉ",
+      "emojiTool": "इमोजी",
+      "shapeTool": "आकार",
+      "whiteOutlineTitle": "8 px सफ़ेद बॉर्डर",
+      "whiteOutlineDesc": "WhatsApp द्वारा अनुशंसित स्टिकर आउटलाइन।",
+      "removeBackground": "बैकग्राउंड हटाएँ",
+      "strokeToggle": "बॉर्डर",
+      "overlayGestureHint": "टेक्स्ट या इमोजी को सीधे उंगलियों से खींचें और बड़ा/छोटा करें।"
+    },
+    "cutout": {
+      "title": "बैकग्राउंड हटाएँ",
+      "magicTool": "मैजिक वैंड",
+      "lassoTool": "लैसो",
+      "magicHint": "मिटाने के लिए बैकग्राउंड रंग पर टैप करें · 2 उंगलियों से ज़ूम करें।",
+      "lassoHint": "जिसे रखना है उसके चारों ओर रेखा खींचें।",
+      "tolerance": "संवेदनशीलता",
+      "low": "कम",
+      "medium": "मध्यम",
+      "high": "अधिक"
+    },
+    "sound": {
+      "title": "स्टिकर की ध्वनि",
+      "subtitle": "ऑडियो 48 kHz मोनो Opus में बदलेगा (≤ 256 KB, ≤ 10s)।",
+      "useVideoAudio": "वीडियो की मूल आवाज़ उपयोग करें",
+      "pickOtherAudio": "दूसरी ऑडियो फ़ाइल चुनें",
+      "pickOtherAudioDesc": "MP3, WAV, M4A, OGG या Opus",
+      "removeSound": "इस स्टिकर से ध्वनि हटाएँ",
+      "audioReady": "ऑडियो लोड हुआ: {name}"
+    },
+    "emojis": {
+      "popular": "लोकप्रिय",
+      "faces": "चेहरे",
+      "sound": "ध्वनि",
+      "gestures": "इशारे",
+      "removeAria": "इमोजी {emoji} हटाएँ"
+    },
+    "finish": {
+      "saveButton": "पैक में स्टिकर सहेजें",
+      "savedToast": "स्टिकर पैक में सहेजा गया ({size})।",
+      "noCompatibleSoundPack": "कोई उपयुक्त ध्वनि पैक नहीं है। सहेजने के लिए नया पैक बनाएँ।"
+    }
   }
 };

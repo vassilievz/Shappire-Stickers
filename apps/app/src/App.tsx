@@ -3,11 +3,11 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/app/AppShell';
 import { AppSplashScreen } from '@/app/AppSplashScreen';
 import { EditorPage } from '@/features/editor/EditorPage';
+import { CreatorPage } from '@/features/creator/CreatorPage';
 import { HomePage } from '@/features/home/HomePage';
 import { PackDetailPage } from '@/features/packs/PackDetailPage';
 import { PacksPage } from '@/features/packs/PacksPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
-import { SoundStickerPage } from '@/features/sound/SoundStickerPage';
 import { ToastHost } from '@/shared/components/overlays';
 import { useSettingsStore } from '@/state/settingsStore';
 import { ensureBodyScrollUnlocked } from '@/shared/utils/bodyScrollLock';
@@ -50,9 +50,10 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/pacotes" element={<PacksPage />} />
           <Route path="/pacotes/:packId" element={<PackDetailPage />} />
-          <Route path="/som" element={<SoundStickerPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
         </Route>
+        <Route path="/criar" element={<CreatorPage />} />
+        <Route path="/som" element={<CreatorPage defaultSoundMode />} />
         <Route path="/editor" element={<EditorPage />} />
         <Route path="/editor/:projectId" element={<EditorPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

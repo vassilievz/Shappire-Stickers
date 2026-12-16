@@ -148,7 +148,12 @@ export const ptBR = {
     "addedToWhatsApp": "Pacote adicionado ao WhatsApp.",
     "soundBadge": "Figurinha com som",
     "playSound": "Ouvir som",
-    "stopSound": "Parar som"
+    "stopSound": "Parar som",
+    "addSound": "Adicionar som",
+    "replaceSound": "Trocar som",
+    "removeSound": "Remover som",
+    "soundUpdated": "Som da figurinha atualizado.",
+    "soundRemoved": "Som removido da figurinha."
   },
   "whatsapp": {
     "minPackRuleTitle": "Mínimo de {min} figurinhas por pacote",
@@ -168,7 +173,12 @@ export const ptBR = {
     "nameLabel": "Nome do pacote",
     "namePlaceholder": "Ex.: Memes da Turma",
     "submit": "Criar pacote",
-    "createdSuccess": "Pacote \"{name}\" criado."
+    "createdSuccess": "Pacote \"{name}\" criado.",
+    "trayLabel": "Ícone do pacote (opcional)",
+    "trayAutoHint": "Se deixar vazio, usa a primeira figurinha automaticamente (96×96).",
+    "trayChoose": "Escolher",
+    "trayChange": "Trocar",
+    "trayGestureHint": "Arraste, dê pinça ou gire com 2 dedos para enquadrar o ícone."
   },
   "editor": {
     "preparing": "Preparando editor…",
@@ -517,7 +527,8 @@ export const ptBR = {
     "AUDIO_UNSUPPORTED": "Este dispositivo não suporta processamento de áudio.",
     "AUDIO_DECODE_FAILED": "Não foi possível ler o áudio deste vídeo. Verifique se ele possui som.",
     "AUDIO_ENCODE_FAILED": "Não foi possível converter o som do vídeo para Opus.",
-    "SOUND_TOO_LARGE": "O som ficou acima do limite de 256 KB do WhatsApp. Tente um trecho mais curto."
+    "SOUND_TOO_LARGE": "O som ficou acima do limite de 256 KB do WhatsApp. Tente um trecho mais curto.",
+    "PACK_SOUND_NOT_ALLOWED": "Este pacote não aceita figurinhas com som. Use um pacote do tipo Com som."
   },
   "sound": {
     "title": "Figurinhas com som",
@@ -550,5 +561,112 @@ export const ptBR = {
     "statusEncodingSticker": "Gerando figurinha WebP…",
     "statusSaving": "Salvando no pacote…",
     "createdToast": "Figurinha com som criada ({stickerSize} · som {soundSize})."
+  },
+  "packKind": {
+    "static": "Estática",
+    "animated": "Animada",
+    "sound": "Com som",
+    "staticShort": "Estática",
+    "animatedShort": "Animada",
+    "staticDesc": "Imagens fixas em WebP até 100 KB, sem som.",
+    "animatedDesc": "GIFs e vídeos em movimento até 500 KB, sem som.",
+    "soundDesc": "Figurinhas com áudio Opus até 10s que toca no WhatsApp.",
+    "soundSubtypeHelp": "O WhatsApp não permite misturar estáticas e animadas no mesmo pacote. Escolha o formato visual deste pacote com som:"
+  },
+  "creator": {
+    "title": "Criar figurinha",
+    "next": "Avançar",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "steps": {
+      "navAria": "Etapas de criação",
+      "source": "Mídia",
+      "frame": "Enquadrar",
+      "trim": "Trecho",
+      "edit": "Editar",
+      "sound": "Som",
+      "finish": "Salvar"
+    },
+    "source": {
+      "title": "Escolha a mídia",
+      "subtitle": "Selecione uma foto, GIF, vídeo ou use a câmera para montar sua figurinha.",
+      "titleSound": "Criar figurinha com som",
+      "subtitleSound": "Escolha um vídeo para usar imagem e áudio dele, ou escolha foto/GIF + áudio.",
+      "photo": "Foto",
+      "photoDesc": "PNG, JPEG ou WebP",
+      "gif": "GIF",
+      "gifDesc": "Animação em loop",
+      "video": "Vídeo",
+      "videoDesc": "MP4, WebM ou MOV",
+      "videoSoundDesc": "Usa imagem e som do vídeo",
+      "camera": "Câmera",
+      "cameraDesc": "Tirar foto agora",
+      "separateAudio": "Escolher áudio separado (opcional)",
+      "separateAudioDesc": "MP3, WAV, M4A, OGG ou Opus até 10s"
+    },
+    "frame": {
+      "title": "Enquadre a figurinha",
+      "gestureHint": "Arraste com 1 dedo · pinça e gire com 2 dedos · duplo toque redefine",
+      "stageAria": "Área de enquadramento da figurinha",
+      "rotate90": "Girar 90 graus",
+      "reset": "Redefinir"
+    },
+    "trim": {
+      "title": "Escolha o trecho",
+      "subtitle": "Arraste as alças na timeline (até 10 segundos).",
+      "selectedWindow": "Trecho: {duration} (máx. {max}s)",
+      "windowAria": "Mover janela selecionada na timeline",
+      "waveformAria": "Forma de onda do áudio",
+      "gestureHint": "Arraste as alças brancas ou arraste o meio para mover o trecho.",
+      "staticHint": "Arraste a linha branca para escolher o quadro exato da figurinha estática."
+    },
+    "preview": {
+      "mute": "Silenciar prévia",
+      "unmute": "Ativar som da prévia"
+    },
+    "edit": {
+      "outlineTool": "Recorte",
+      "textTool": "Texto",
+      "drawTool": "Desenho",
+      "emojiTool": "Emoji",
+      "shapeTool": "Forma",
+      "whiteOutlineTitle": "Contorno branco de 8 px",
+      "whiteOutlineDesc": "Recomendado pelo WhatsApp para destacar figurinhas.",
+      "removeBackground": "Remover fundo",
+      "strokeToggle": "Borda",
+      "overlayGestureHint": "Arraste ou dê pinça com 2 dedos diretamente sobre o texto/emoji."
+    },
+    "cutout": {
+      "title": "Remover fundo",
+      "magicTool": "Varinha mágica",
+      "lassoTool": "Laço livre",
+      "magicHint": "Toque na cor do fundo para apagar · use pinça com 2 dedos para zoom.",
+      "lassoHint": "Contorne o que deseja manter com o dedo.",
+      "tolerance": "Sensibilidade",
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "sound": {
+      "title": "Som da figurinha",
+      "subtitle": "O áudio é convertido para Opus mono 48 kHz (≤ 256 KB, ≤ 10s).",
+      "useVideoAudio": "Usar som do próprio vídeo",
+      "pickOtherAudio": "Escolher outro arquivo de áudio",
+      "pickOtherAudioDesc": "MP3, WAV, M4A, OGG ou Opus",
+      "removeSound": "Remover som desta figurinha",
+      "audioReady": "Áudio carregado: {name}"
+    },
+    "emojis": {
+      "popular": "Populares",
+      "faces": "Rostos",
+      "sound": "Som",
+      "gestures": "Gestos",
+      "removeAria": "Remover emoji {emoji}"
+    },
+    "finish": {
+      "saveButton": "Salvar figurinha no pacote",
+      "savedToast": "Figurinha salva no pacote ({size}).",
+      "noCompatibleSoundPack": "Nenhum pacote Com som compatível encontrado. Crie um novo pacote para salvar."
+    }
   }
 };

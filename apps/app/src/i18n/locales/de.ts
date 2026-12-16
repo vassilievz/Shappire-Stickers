@@ -148,7 +148,12 @@ export const de = {
     "addedToWhatsApp": "Paket zu WhatsApp hinzugefügt.",
     "soundBadge": "Sticker mit Ton",
     "playSound": "Ton abspielen",
-    "stopSound": "Ton stoppen"
+    "stopSound": "Ton stoppen",
+    "addSound": "Ton hinzufügen",
+    "replaceSound": "Ton ersetzen",
+    "removeSound": "Ton entfernen",
+    "soundUpdated": "Sticker-Ton aktualisiert.",
+    "soundRemoved": "Ton vom Sticker entfernt."
   },
   "whatsapp": {
     "minPackRuleTitle": "Mindestens {min} Sticker pro Paket",
@@ -168,7 +173,12 @@ export const de = {
     "nameLabel": "Paketname",
     "namePlaceholder": "z. B. Lustige Memes",
     "submit": "Paket erstellen",
-    "createdSuccess": "Paket \"{name}\" erstellt."
+    "createdSuccess": "Paket \"{name}\" erstellt.",
+    "trayLabel": "Paket-Symbol (optional)",
+    "trayAutoHint": "Leer lassen für automatisches Symbol aus dem ersten Sticker (96×96).",
+    "trayChoose": "Wählen",
+    "trayChange": "Ändern",
+    "trayGestureHint": "Mit 1 Finger ziehen, mit 2 Fingern zoomen und drehen."
   },
   "editor": {
     "preparing": "Editor wird vorbereitet…",
@@ -517,7 +527,8 @@ export const de = {
     "AUDIO_UNSUPPORTED": "Dieses Gerät unterstützt keine Audioverarbeitung.",
     "AUDIO_DECODE_FAILED": "Der Ton dieses Videos konnte nicht gelesen werden. Prüfe, ob es eine Tonspur hat.",
     "AUDIO_ENCODE_FAILED": "Der Videoton konnte nicht in Opus konvertiert werden.",
-    "SOUND_TOO_LARGE": "Der Ton überschreitet das 256-KB-Limit von WhatsApp. Wähle einen kürzeren Ausschnitt."
+    "SOUND_TOO_LARGE": "Der Ton überschreitet das 256-KB-Limit von WhatsApp. Wähle einen kürzeren Ausschnitt.",
+    "PACK_SOUND_NOT_ALLOWED": "Dieses Paket erlaubt keine Ton-Sticker. Nutze ein Paket vom Typ Mit Ton."
   },
   "sound": {
     "title": "Sticker mit Ton",
@@ -550,5 +561,112 @@ export const de = {
     "statusEncodingSticker": "WebP-Sticker wird erstellt…",
     "statusSaving": "Wird im Paket gespeichert…",
     "createdToast": "Sticker mit Ton erstellt ({stickerSize} · Ton {soundSize})."
+  },
+  "packKind": {
+    "static": "Statisch",
+    "animated": "Animiert",
+    "sound": "Mit Ton",
+    "staticShort": "Statisch",
+    "animatedShort": "Animiert",
+    "staticDesc": "Feste WebP-Sticker bis 100 KB, ohne Ton.",
+    "animatedDesc": "Animierte GIF-/Video-Sticker bis 500 KB, ohne Ton.",
+    "soundDesc": "Sticker mit bis zu 10s Opus-Ton für WhatsApp.",
+    "soundSubtypeHelp": "WhatsApp erlaubt keine Mischung aus statischen und animierten Stickern im selben Paket. Wähle das Bildformat:"
+  },
+  "creator": {
+    "title": "Sticker erstellen",
+    "next": "Weiter",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "steps": {
+      "navAria": "Erstellungsschritte",
+      "source": "Medium",
+      "frame": "Ausschnitt",
+      "trim": "Trimmen",
+      "edit": "Bearbeiten",
+      "sound": "Ton",
+      "finish": "Speichern"
+    },
+    "source": {
+      "title": "Medium wählen",
+      "subtitle": "Wähle Foto, GIF, Video oder Kamera für deinen Sticker.",
+      "titleSound": "Sticker mit Ton erstellen",
+      "subtitleSound": "Wähle ein Video für Bild und Ton oder Foto/GIF + Audio.",
+      "photo": "Foto",
+      "photoDesc": "PNG, JPEG oder WebP",
+      "gif": "GIF",
+      "gifDesc": "Endlosschleife",
+      "video": "Video",
+      "videoDesc": "MP4, WebM oder MOV",
+      "videoSoundDesc": "Nutzt Bild & Ton des Videos",
+      "camera": "Kamera",
+      "cameraDesc": "Foto aufnehmen",
+      "separateAudio": "Separates Audio wählen (optional)",
+      "separateAudioDesc": "MP3, WAV, M4A, OGG oder Opus bis 10s"
+    },
+    "frame": {
+      "title": "Sticker ausrichten",
+      "gestureHint": "1 Finger ziehen · 2 Finger zoomen & drehen · Doppeltipp setzt zurück",
+      "stageAria": "Sticker-Ausrichtungsbereich",
+      "rotate90": "Um 90 Grad drehen",
+      "reset": "Zurücksetzen"
+    },
+    "trim": {
+      "title": "Ausschnitt wählen",
+      "subtitle": "Ziehe die Griffe auf der Zeitleiste (max. 10 Sekunden).",
+      "selectedWindow": "Ausschnitt: {duration} (max. {max}s)",
+      "windowAria": "Auswahlfenster verschieben",
+      "waveformAria": "Audio-Wellenform",
+      "gestureHint": "Ziehe die weißen Griffe oder die Mitte zum Verschieben.",
+      "staticHint": "Ziehe die weiße Linie für das exakte Standbild."
+    },
+    "preview": {
+      "mute": "Vorschau stummschalten",
+      "unmute": "Vorschau-Ton aktivieren"
+    },
+    "edit": {
+      "outlineTool": "Freistellen",
+      "textTool": "Text",
+      "drawTool": "Zeichnen",
+      "emojiTool": "Emoji",
+      "shapeTool": "Form",
+      "whiteOutlineTitle": "8 px weißer Rand",
+      "whiteOutlineDesc": "Von WhatsApp empfohlen, damit Sticker hervorstechen.",
+      "removeBackground": "Hintergrund entfernen",
+      "strokeToggle": "Kontur",
+      "overlayGestureHint": "Text/Emoji direkt mit 1 oder 2 Fingern bewegen und skalieren."
+    },
+    "cutout": {
+      "title": "Hintergrund entfernen",
+      "magicTool": "Zauberstab",
+      "lassoTool": "Freies Lasso",
+      "magicHint": "Hintergrundfarbe antippen · 2 Finger für Zoom.",
+      "lassoHint": "Fahre um den Bereich, den du behalten möchtest.",
+      "tolerance": "Toleranz",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "sound": {
+      "title": "Sticker-Ton",
+      "subtitle": "Audio wird in 48 kHz Mono-Opus konvertiert (≤ 256 KB, ≤ 10s).",
+      "useVideoAudio": "Original-Videoton verwenden",
+      "pickOtherAudio": "Andere Audiodatei wählen",
+      "pickOtherAudioDesc": "MP3, WAV, M4A, OGG oder Opus",
+      "removeSound": "Ton von diesem Sticker entfernen",
+      "audioReady": "Audio geladen: {name}"
+    },
+    "emojis": {
+      "popular": "Beliebt",
+      "faces": "Gesichter",
+      "sound": "Ton",
+      "gestures": "Gesten",
+      "removeAria": "Emoji {emoji} entfernen"
+    },
+    "finish": {
+      "saveButton": "Sticker im Paket speichern",
+      "savedToast": "Sticker im Paket gespeichert ({size}).",
+      "noCompatibleSoundPack": "Kein passendes Ton-Paket gefunden. Erstelle ein neues Paket."
+    }
   }
 };

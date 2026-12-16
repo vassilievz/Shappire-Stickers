@@ -148,7 +148,12 @@ export const it = {
     "addedToWhatsApp": "Pacchetto aggiunto a WhatsApp.",
     "soundBadge": "Sticker con audio",
     "playSound": "Riproduci audio",
-    "stopSound": "Ferma audio"
+    "stopSound": "Ferma audio",
+    "addSound": "Aggiungi audio",
+    "replaceSound": "Sostituisci audio",
+    "removeSound": "Rimuovi audio",
+    "soundUpdated": "Audio dello sticker aggiornato.",
+    "soundRemoved": "Audio rimosso dallo sticker."
   },
   "whatsapp": {
     "minPackRuleTitle": "Minimo {min} sticker per pacchetto",
@@ -168,7 +173,12 @@ export const it = {
     "nameLabel": "Nome del pacchetto",
     "namePlaceholder": "Es.: Meme Divertenti",
     "submit": "Crea pacchetto",
-    "createdSuccess": "Pacchetto \"{name}\" creato."
+    "createdSuccess": "Pacchetto \"{name}\" creato.",
+    "trayLabel": "Icona del pacchetto (opzionale)",
+    "trayAutoHint": "Se lasci vuoto, usa automaticamente il primo sticker (96×96).",
+    "trayChoose": "Scegli",
+    "trayChange": "Cambia",
+    "trayGestureHint": "Trascina, pizzica o ruota con 2 dita per inquadrare l’icona."
   },
   "editor": {
     "preparing": "Preparazione editor…",
@@ -517,7 +527,8 @@ export const it = {
     "AUDIO_UNSUPPORTED": "Questo dispositivo non supporta l’elaborazione audio.",
     "AUDIO_DECODE_FAILED": "Impossibile leggere l’audio di questo video. Verifica che abbia una traccia audio.",
     "AUDIO_ENCODE_FAILED": "Impossibile convertire l’audio del video in Opus.",
-    "SOUND_TOO_LARGE": "L’audio supera il limite di 256 KB di WhatsApp. Prova uno spezzone più breve."
+    "SOUND_TOO_LARGE": "L’audio supera il limite di 256 KB di WhatsApp. Prova uno spezzone più breve.",
+    "PACK_SOUND_NOT_ALLOWED": "Questo pacchetto non accetta sticker con audio. Usa un pacchetto Con audio."
   },
   "sound": {
     "title": "Sticker con audio",
@@ -550,5 +561,112 @@ export const it = {
     "statusEncodingSticker": "Generazione sticker WebP…",
     "statusSaving": "Salvataggio nel pacchetto…",
     "createdToast": "Sticker con audio creato ({stickerSize} · audio {soundSize})."
+  },
+  "packKind": {
+    "static": "Statico",
+    "animated": "Animato",
+    "sound": "Con audio",
+    "staticShort": "Statico",
+    "animatedShort": "Animato",
+    "staticDesc": "Immagini fisse WebP fino a 100 KB, senza audio.",
+    "animatedDesc": "GIF e video animati fino a 500 KB, senza audio.",
+    "soundDesc": "Sticker con audio Opus fino a 10s riproducibile su WhatsApp.",
+    "soundSubtypeHelp": "WhatsApp non consente di mescolare sticker statici e animati nello stesso pacchetto. Scegli il formato visivo:"
+  },
+  "creator": {
+    "title": "Crea sticker",
+    "next": "Avanti",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "steps": {
+      "navAria": "Passaggi di creazione",
+      "source": "Media",
+      "frame": "Inquadra",
+      "trim": "Taglia",
+      "edit": "Modifica",
+      "sound": "Audio",
+      "finish": "Salva"
+    },
+    "source": {
+      "title": "Scegli il media",
+      "subtitle": "Seleziona una foto, GIF, video o usa la fotocamera per creare lo sticker.",
+      "titleSound": "Crea sticker con audio",
+      "subtitleSound": "Scegli un video per usare immagine e audio, oppure foto/GIF + audio.",
+      "photo": "Foto",
+      "photoDesc": "PNG, JPEG o WebP",
+      "gif": "GIF",
+      "gifDesc": "Animazione in loop",
+      "video": "Video",
+      "videoDesc": "MP4, WebM o MOV",
+      "videoSoundDesc": "Usa immagine e audio del video",
+      "camera": "Fotocamera",
+      "cameraDesc": "Scatta una foto ora",
+      "separateAudio": "Scegli audio separato (opzionale)",
+      "separateAudioDesc": "MP3, WAV, M4A, OGG o Opus fino a 10s"
+    },
+    "frame": {
+      "title": "Inquadra lo sticker",
+      "gestureHint": "Trascina con 1 dito · pizzica e ruota con 2 dita · doppio tocco reimposta",
+      "stageAria": "Area di inquadratura dello sticker",
+      "rotate90": "Ruota di 90 gradi",
+      "reset": "Reimposta"
+    },
+    "trim": {
+      "title": "Scegli lo spezzone",
+      "subtitle": "Trascina le maniglie sulla timeline (fino a 10 secondi).",
+      "selectedWindow": "Tratto: {duration} (max {max}s)",
+      "windowAria": "Sposta finestra selezionata",
+      "waveformAria": "Forma d’onda audio",
+      "gestureHint": "Trascina le maniglie bianche o sposta il centro per muovere lo spezzone.",
+      "staticHint": "Trascina la linea bianca per scegliere il fotogramma esatto."
+    },
+    "preview": {
+      "mute": "Silenzia anteprima",
+      "unmute": "Attiva audio anteprima"
+    },
+    "edit": {
+      "outlineTool": "Ritaglio",
+      "textTool": "Testo",
+      "drawTool": "Disegno",
+      "emojiTool": "Emoji",
+      "shapeTool": "Forma",
+      "whiteOutlineTitle": "Contorno bianco da 8 px",
+      "whiteOutlineDesc": "Consigliato da WhatsApp per far risaltare gli sticker.",
+      "removeBackground": "Rimuovi sfondo",
+      "strokeToggle": "Bordo",
+      "overlayGestureHint": "Trascina o pizzica con 2 dita direttamente su testo o emoji."
+    },
+    "cutout": {
+      "title": "Rimuovi sfondo",
+      "magicTool": "Bacchetta magica",
+      "lassoTool": "Lazo libero",
+      "magicHint": "Tocca il colore di sfondo da cancellare · pizzica con 2 dita per zoom.",
+      "lassoHint": "Contorna con il dito ciò che vuoi mantenere.",
+      "tolerance": "Tolleranza",
+      "low": "Bassa",
+      "medium": "Media",
+      "high": "Alta"
+    },
+    "sound": {
+      "title": "Audio dello sticker",
+      "subtitle": "L’audio viene convertito in Opus mono 48 kHz (≤ 256 KB, ≤ 10s).",
+      "useVideoAudio": "Usa audio del video originale",
+      "pickOtherAudio": "Scegli un altro file audio",
+      "pickOtherAudioDesc": "MP3, WAV, M4A, OGG o Opus",
+      "removeSound": "Rimuovi audio da questo sticker",
+      "audioReady": "Audio caricato: {name}"
+    },
+    "emojis": {
+      "popular": "Popolari",
+      "faces": "Faccine",
+      "sound": "Audio",
+      "gestures": "Gesti",
+      "removeAria": "Rimuovi emoji {emoji}"
+    },
+    "finish": {
+      "saveButton": "Salva sticker nel pacchetto",
+      "savedToast": "Sticker salvato nel pacchetto ({size}).",
+      "noCompatibleSoundPack": "Nessun pacchetto Con audio compatibile. Creane uno nuovo per salvare."
+    }
   }
 };

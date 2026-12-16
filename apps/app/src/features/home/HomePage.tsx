@@ -23,7 +23,6 @@ import { BottomSheet, ConfirmDialog } from '@/shared/components/overlays';
 import { APP_INFO, APP_LIMITS } from '@/config/app';
 import { WHATSAPP_LIMITS } from '@/config/whatsapp';
 import { formatRelative } from '@/shared/utils/format';
-import { useEditorStore } from '@/features/editor/store/editorStore';
 import type { ProjectSummary } from '@/services/storage/projectRepository';
 import { projectOperationErrorMessage } from '@/services/projects/projectService';
 import { useLibraryStore } from '@/state/libraryStore';
@@ -57,8 +56,7 @@ export function HomePage() {
 
   const startNewSticker = () => {
     setQuickMenuOpen(false);
-    useEditorStore.getState().openNewProject();
-    void navigate('/editor');
+    void navigate('/criar');
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();

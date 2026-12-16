@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePinch } from '@use-gesture/react';
 import {
   Check,
   Circle,
   Crop,
   Maximize2,
-  Minus,
-  Plus,
+  RotateCcw,
   RotateCw,
   Scissors,
   Undo2,
@@ -62,6 +62,17 @@ export function ImageCropperModal({
   const [ratio, setRatio] = useState<CropAspectRatio>(initialRatio);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);
+
+  usePinch(
+    ({ offset: [s] }) => {
+      setZoom(clamp(s, 1, 3));
+    },
+    {
+      target: containerRef,
+      scaleBounds: { min: 1, max: 3 },
+      from: () => [zoom, 0],
+    },
+  );
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
   const [cropBox, setCropBox] = useState<CropBox>({ x: 0.05, y: 0.05, width: 0.9, height: 0.9 });
   const [processing, setProcessing] = useState(false);
@@ -563,9 +574,10 @@ export function ImageCropperModal({
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black/40 p-4">
         <div
           ref={containerRef}
-          className="checkerboard relative aspect-square max-h-full max-w-full select-none overflow-hidden rounded-[14px] border border-line shadow-2xl"
+          className="checkerboard relative aspect-square max-h-full max-w-full select-none overflow-hidden rounded-[14px] border border-line shadow-2xl touch-none"
           style={{ width: 'min(86vw, 86dvh)', height: 'min(86vw, 86dvh)' }}
           onClick={activeTab === 'magic' ? handleMagicWandClick : undefined}
+          onDoubleClick={() => setZoom(1)}
           onPointerDown={activeTab === 'lasso' ? handleLassoPointerDown : undefined}
           onPointerMove={activeTab === 'lasso' ? handleLassoPointerMove : handlePointerMove}
           onPointerUp={activeTab === 'lasso' ? handleLassoPointerUp : handlePointerUp}
@@ -694,24 +706,20 @@ export function ImageCropperModal({
           {activeTab === 'frame' && (
             <>
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-1">
-                  <IconButton
-                    label={t('editor.toolbar.zoomOut')}
-                    size="sm"
-                    onClick={() => setZoom((z) => clamp(z - 0.15, 1, 3))}
-                  >
-                    <Minus className="size-3.5" aria-hidden />
-                  </IconButton>
-                  <span className="min-w-[40px] text-center text-[11px] font-medium tabular-nums text-ink-muted">
+                <div className="flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5">
+                  <span className="text-[11.5px] font-semibold tabular-nums text-ink">
                     {Math.round(zoom * 100)}%
                   </span>
-                  <IconButton
-                    label={t('editor.toolbar.zoomIn')}
-                    size="sm"
-                    onClick={() => setZoom((z) => clamp(z + 0.15, 1, 3))}
-                  >
-                    <Plus className="size-3.5" aria-hidden />
-                  </IconButton>
+                  {zoom > 1.02 ? (
+                    <button
+                      type="button"
+                      onClick={() => setZoom(1)}
+                      aria-label={t('creator.frame.reset')}
+                      className="flex size-7 items-center justify-center rounded-full bg-surface text-ink-soft hover:text-ink"
+                    >
+                      <RotateCcw className="size-3.5" aria-hidden />
+                    </button>
+                  ) : null}
                 </div>
 
                 <Button
@@ -762,21 +770,33 @@ export function ImageCropperModal({
               <p className="text-center text-[12px] text-ink-muted">
                 {t('editor.cropper.magicHint')}
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-medium text-ink">
                   {t('editor.cropper.tolerance')}
                 </span>
-                <input
-                  type="range"
-                  min="5"
-                  max="70"
-                  value={tolerance}
-                  onChange={(e) => setTolerance(Number(e.target.value))}
-                  className="flex-1 accent-ink cursor-pointer"
-                />
-                <span className="min-w-[36px] text-right text-[12px] font-semibold tabular-nums text-ink">
-                  {tolerance}%
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { value: 18, label: t('creator.cutout.low') },
+                      { value: 36, label: t('creator.cutout.medium') },
+                      { value: 60, label: t('creator.cutout.high') },
+                    ] as const
+                  ).map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => setTolerance(preset.value)}
+                      className={cx(
+                        'min-h-[36px] rounded-full border px-3 text-[12px] font-semibold transition-colors touch-manipulation',
+                        tolerance === preset.value
+                          ? 'border-ink bg-accent text-on-accent'
+                          : 'border-line bg-surface-2 text-ink-soft',
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-muted cursor-pointer">
                 <span>{t('editor.cropper.contiguous')}</span>

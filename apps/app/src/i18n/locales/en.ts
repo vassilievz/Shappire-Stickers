@@ -148,7 +148,12 @@ export const en = {
     "addedToWhatsApp": "Pack added to WhatsApp.",
     "soundBadge": "Sticker with sound",
     "playSound": "Play sound",
-    "stopSound": "Stop sound"
+    "stopSound": "Stop sound",
+    "addSound": "Add sound",
+    "replaceSound": "Replace sound",
+    "removeSound": "Remove sound",
+    "soundUpdated": "Sticker sound updated.",
+    "soundRemoved": "Sound removed from sticker."
   },
   "whatsapp": {
     "minPackRuleTitle": "At least {min} stickers per pack",
@@ -168,7 +173,12 @@ export const en = {
     "nameLabel": "Pack name",
     "namePlaceholder": "e.g., Daily Memes",
     "submit": "Create pack",
-    "createdSuccess": "Pack \"{name}\" created."
+    "createdSuccess": "Pack \"{name}\" created.",
+    "trayLabel": "Pack icon (optional)",
+    "trayAutoHint": "If left empty, the first sticker is used automatically (96×96).",
+    "trayChoose": "Choose",
+    "trayChange": "Change",
+    "trayGestureHint": "Drag, pinch, or rotate with 2 fingers to frame the icon."
   },
   "editor": {
     "preparing": "Preparing editor…",
@@ -517,7 +527,8 @@ export const en = {
     "AUDIO_UNSUPPORTED": "This device does not support audio processing.",
     "AUDIO_DECODE_FAILED": "Could not read audio from this video. Make sure it has sound.",
     "AUDIO_ENCODE_FAILED": "Could not convert the video sound to Opus.",
-    "SOUND_TOO_LARGE": "The sound exceeded WhatsApp’s 256 KB limit. Try a shorter clip."
+    "SOUND_TOO_LARGE": "The sound exceeded WhatsApp’s 256 KB limit. Try a shorter clip.",
+    "PACK_SOUND_NOT_ALLOWED": "This pack does not allow sound stickers. Use a Sound pack instead."
   },
   "sound": {
     "title": "Sound stickers",
@@ -550,5 +561,112 @@ export const en = {
     "statusEncodingSticker": "Generating WebP sticker…",
     "statusSaving": "Saving to pack…",
     "createdToast": "Sound sticker created ({stickerSize} · sound {soundSize})."
+  },
+  "packKind": {
+    "static": "Static",
+    "animated": "Animated",
+    "sound": "Sound",
+    "staticShort": "Static",
+    "animatedShort": "Animated",
+    "staticDesc": "Still WebP stickers up to 100 KB, without sound.",
+    "animatedDesc": "Animated GIF/video stickers up to 500 KB, without sound.",
+    "soundDesc": "Stickers with up to 10s Opus audio that plays in WhatsApp.",
+    "soundSubtypeHelp": "WhatsApp does not allow mixing static and animated stickers in the same pack. Pick the visual format for this sound pack:"
+  },
+  "creator": {
+    "title": "Create sticker",
+    "next": "Next",
+    "undo": "Undo",
+    "redo": "Redo",
+    "steps": {
+      "navAria": "Creation steps",
+      "source": "Media",
+      "frame": "Frame",
+      "trim": "Trim",
+      "edit": "Edit",
+      "sound": "Sound",
+      "finish": "Save"
+    },
+    "source": {
+      "title": "Choose media",
+      "subtitle": "Pick a photo, GIF, video, or take a picture to start your sticker.",
+      "titleSound": "Create sound sticker",
+      "subtitleSound": "Pick a video to use both image and sound, or pick photo/GIF + audio.",
+      "photo": "Photo",
+      "photoDesc": "PNG, JPEG or WebP",
+      "gif": "GIF",
+      "gifDesc": "Looping animation",
+      "video": "Video",
+      "videoDesc": "MP4, WebM or MOV",
+      "videoSoundDesc": "Uses video image & sound",
+      "camera": "Camera",
+      "cameraDesc": "Take a photo now",
+      "separateAudio": "Pick separate audio file (optional)",
+      "separateAudioDesc": "MP3, WAV, M4A, OGG or Opus up to 10s"
+    },
+    "frame": {
+      "title": "Frame your sticker",
+      "gestureHint": "Drag with 1 finger · pinch & rotate with 2 fingers · double-tap to reset",
+      "stageAria": "Sticker framing stage",
+      "rotate90": "Rotate 90 degrees",
+      "reset": "Reset"
+    },
+    "trim": {
+      "title": "Trim clip",
+      "subtitle": "Drag the timeline handles (up to 10 seconds).",
+      "selectedWindow": "Clip: {duration} (max {max}s)",
+      "windowAria": "Move selected window along timeline",
+      "waveformAria": "Audio waveform",
+      "gestureHint": "Drag the white handles or slide the middle window to shift the clip.",
+      "staticHint": "Drag the white marker to pick the exact frame for the static sticker."
+    },
+    "preview": {
+      "mute": "Mute preview",
+      "unmute": "Unmute preview"
+    },
+    "edit": {
+      "outlineTool": "Cutout",
+      "textTool": "Text",
+      "drawTool": "Draw",
+      "emojiTool": "Emoji",
+      "shapeTool": "Shape",
+      "whiteOutlineTitle": "8 px white outline",
+      "whiteOutlineDesc": "Recommended by WhatsApp so stickers stand out.",
+      "removeBackground": "Remove background",
+      "strokeToggle": "Stroke",
+      "overlayGestureHint": "Drag or pinch with 2 fingers directly on text or emojis."
+    },
+    "cutout": {
+      "title": "Remove background",
+      "magicTool": "Magic wand",
+      "lassoTool": "Free lasso",
+      "magicHint": "Tap background color to erase · pinch with 2 fingers to zoom.",
+      "lassoHint": "Trace around what you want to keep.",
+      "tolerance": "Tolerance",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "sound": {
+      "title": "Sticker sound",
+      "subtitle": "Audio is encoded to 48 kHz mono Opus (≤ 256 KB, ≤ 10s).",
+      "useVideoAudio": "Use original video sound",
+      "pickOtherAudio": "Pick another audio file",
+      "pickOtherAudioDesc": "MP3, WAV, M4A, OGG or Opus",
+      "removeSound": "Remove sound from this sticker",
+      "audioReady": "Audio loaded: {name}"
+    },
+    "emojis": {
+      "popular": "Popular",
+      "faces": "Faces",
+      "sound": "Sound",
+      "gestures": "Gestures",
+      "removeAria": "Remove emoji {emoji}"
+    },
+    "finish": {
+      "saveButton": "Save sticker to pack",
+      "savedToast": "Sticker saved to pack ({size}).",
+      "noCompatibleSoundPack": "No compatible Sound pack available. Create a new pack to save."
+    }
   }
 };
