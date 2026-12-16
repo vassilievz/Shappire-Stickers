@@ -1,4 +1,5 @@
-import { AtSign, ExternalLink, Sticker } from 'lucide-react';
+import { AtSign, ExternalLink } from 'lucide-react';
+import appLogo from '@/assets/logo.png';
 import { INSTAGRAM_HANDLE, INSTAGRAM_PROFILE_URL } from '@/config/attribution';
 import { openExternalLink } from '@/services/native/externalLinks';
 import { useTranslation } from '@/i18n';
@@ -10,9 +11,9 @@ export function SettingsFooter() {
     <footer className="flex flex-col items-center justify-center border-t border-line/40 pt-6 text-center select-none">
       <span
         aria-hidden
-        className="mb-3 flex size-11 items-center justify-center rounded-full border border-line bg-surface"
+        className="mb-3 flex size-12 items-center justify-center rounded-full border border-line bg-surface p-2"
       >
-        <Sticker className="size-5 text-ink-muted" />
+        <img src={appLogo} alt="" className="size-full object-contain" draggable={false} />
       </span>
       <p className="text-[13px] font-semibold tracking-[0.08em] text-ink">Shappire Stickers</p>
       <p className="mt-1 text-[11.5px] text-ink-muted">

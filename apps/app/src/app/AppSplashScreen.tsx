@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SplashScreen } from '@capacitor/splash-screen';
+import appLogo from '@/assets/logo.png';
 import { DotPattern } from '@/shared/components/motion';
 import { cx } from '@/shared/utils/cx';
 import { useTranslation } from '@/i18n';
@@ -91,32 +92,12 @@ export function AppSplashScreen({ isReady }: AppSplashScreenProps) {
             aria-hidden
             className="absolute inset-0 flex items-center justify-center animate-[splash-pulse_2s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
           >
-            <svg
-              viewBox="0 0 32 32"
-              className="size-7 text-ink"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M9 7L23 7L28 14L16 27L4 14L9 7Z"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M4 14H28"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeOpacity="0.4"
-              />
-              <path
-                d="M9 7L13 14L16 27L19 14L23 7"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeOpacity="0.4"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <img
+              src={appLogo}
+              alt=""
+              className="size-10 object-contain"
+              draggable={false}
+            />
           </div>
         </div>
 
