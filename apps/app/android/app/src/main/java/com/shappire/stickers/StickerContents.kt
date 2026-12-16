@@ -19,11 +19,13 @@ data class StickerEntry(
     val imageFile: String,
     val emojis: List<String>,
     val accessibilityText: String,
+    val soundFile: String = "",
 ) {
     companion object {
         const val KEY_IMAGE_FILE = "image_file"
         const val KEY_EMOJIS = "emojis"
         const val KEY_ACCESSIBILITY_TEXT = "accessibility_text"
+        const val KEY_SOUND_FILE = "sound_file"
     }
 }
 
@@ -153,6 +155,7 @@ object StickerContents {
                     imageFile = imageFile,
                     emojis = emojiList,
                     accessibilityText = sticker.optString(StickerEntry.KEY_ACCESSIBILITY_TEXT, ""),
+                    soundFile = sticker.optString(StickerEntry.KEY_SOUND_FILE, "").trim(),
                 ),
             )
         }

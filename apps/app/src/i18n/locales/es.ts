@@ -6,7 +6,8 @@ export const es = {
     "home": "Inicio",
     "packs": "Paquetes",
     "create": "Crear",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "sound": "Con sonido"
   },
   "common": {
     "back": "Volver",
@@ -144,7 +145,10 @@ export const es = {
     "verifySuccessNative": "Paquete válido: archivos comprobados en el dispositivo.",
     "verifySuccessRules": "Paquete válido según las reglas de WhatsApp.",
     "issuesFound": "{count} problema(s) encontrado(s).",
-    "addedToWhatsApp": "Paquete añadido a WhatsApp."
+    "addedToWhatsApp": "Paquete añadido a WhatsApp.",
+    "soundBadge": "Sticker con sonido",
+    "playSound": "Reproducir sonido",
+    "stopSound": "Detener sonido"
   },
   "whatsapp": {
     "minPackRuleTitle": "Mínimo de {min} stickers por paquete",
@@ -509,6 +513,42 @@ export const es = {
     "WHATSAPP_ADD_FAILED": "WhatsApp no pudo añadir este paquete de stickers.",
     "PERMISSION_DENIED": "Permiso denegado por el sistema.",
     "UNSUPPORTED_FORMAT": "Formato de imagen no admitido. Usa PNG, JPEG, WebP o GIF.",
-    "UNKNOWN": "Ocurrió un error inesperado."
+    "UNKNOWN": "Ocurrió un error inesperado.",
+    "AUDIO_UNSUPPORTED": "Este dispositivo no admite el procesamiento de audio.",
+    "AUDIO_DECODE_FAILED": "No se pudo leer el audio de este video. Comprueba que tenga sonido.",
+    "AUDIO_ENCODE_FAILED": "No se pudo convertir el sonido del video a Opus.",
+    "SOUND_TOO_LARGE": "El sonido superó el límite de 256 KB de WhatsApp. Prueba un tramo más corto."
+  },
+  "sound": {
+    "title": "Stickers con sonido",
+    "subtitle": "Elige un video (MP4, WebM, MOV) y la app crea el sticker usando su propio sonido.",
+    "emptyTitle": "Crear sticker desde un video",
+    "emptyDesc": "El video se convierte en un sticker animado o estático y su audio se transforma automáticamente a Opus (hasta 10s).",
+    "pickVideo": "Elegir video",
+    "changeVideo": "Cambiar video",
+    "requirementsHint": "Requiere WhatsApp para Android 2.26.48.10 o superior para reproducir el sonido.",
+    "invalidVideoType": "Selecciona un archivo de video (MP4, WebM o MOV).",
+    "pickVideoFirst": "Elige un video primero.",
+    "playPreview": "Reproducir vista previa con sonido",
+    "pausePreview": "Pausar vista previa",
+    "trimLabel": "Fragmento del video (máx. 10s)",
+    "startLabel": "Inicio",
+    "endLabel": "Fin",
+    "frameLabel": "Fotograma",
+    "modeAnimated": "Animado",
+    "modeStatic": "Estático",
+    "fitCover": "Rellenar",
+    "fitContain": "Ajustar",
+    "packLabel": "Paquete de destino",
+    "packEmptyAnyType": "Vacío · acepta estático o animado",
+    "noCompatibleAnimatedPack": "No hay paquetes animados disponibles. Crea uno nuevo para guardar.",
+    "noCompatibleStaticPack": "No hay paquetes estáticos disponibles. Crea uno nuevo para guardar.",
+    "createButton": "Crear sticker con sonido",
+    "createPackFirstButton": "Crear paquete y guardar",
+    "statusProcessing": "Procesando…",
+    "statusExtractingAudio": "Extrayendo y convirtiendo sonido (Opus)…",
+    "statusEncodingSticker": "Generando sticker WebP…",
+    "statusSaving": "Guardando en el paquete…",
+    "createdToast": "Sticker con sonido creado ({stickerSize} · sonido {soundSize})."
   }
 };

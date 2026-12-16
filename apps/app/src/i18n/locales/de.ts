@@ -6,7 +6,8 @@ export const de = {
     "home": "Start",
     "packs": "Pakete",
     "create": "Erstellen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "sound": "Mit Ton"
   },
   "common": {
     "back": "Zurück",
@@ -144,7 +145,10 @@ export const de = {
     "verifySuccessNative": "Paket ist gültig: Dateien auf dem Gerät geprüft.",
     "verifySuccessRules": "Paket ist gemäß den WhatsApp-Regeln gültig.",
     "issuesFound": "{count} Problem(e) gefunden.",
-    "addedToWhatsApp": "Paket zu WhatsApp hinzugefügt."
+    "addedToWhatsApp": "Paket zu WhatsApp hinzugefügt.",
+    "soundBadge": "Sticker mit Ton",
+    "playSound": "Ton abspielen",
+    "stopSound": "Ton stoppen"
   },
   "whatsapp": {
     "minPackRuleTitle": "Mindestens {min} Sticker pro Paket",
@@ -509,6 +513,42 @@ export const de = {
     "WHATSAPP_ADD_FAILED": "WhatsApp konnte das Sticker-Paket nicht hinzufügen.",
     "PERMISSION_DENIED": "Berechtigung vom System verweigert.",
     "UNSUPPORTED_FORMAT": "Nicht unterstütztes Bildformat. Verwende PNG, JPEG, WebP oder GIF.",
-    "UNKNOWN": "Ein unerwarteter Fehler ist aufgetreten."
+    "UNKNOWN": "Ein unerwarteter Fehler ist aufgetreten.",
+    "AUDIO_UNSUPPORTED": "Dieses Gerät unterstützt keine Audioverarbeitung.",
+    "AUDIO_DECODE_FAILED": "Der Ton dieses Videos konnte nicht gelesen werden. Prüfe, ob es eine Tonspur hat.",
+    "AUDIO_ENCODE_FAILED": "Der Videoton konnte nicht in Opus konvertiert werden.",
+    "SOUND_TOO_LARGE": "Der Ton überschreitet das 256-KB-Limit von WhatsApp. Wähle einen kürzeren Ausschnitt."
+  },
+  "sound": {
+    "title": "Sticker mit Ton",
+    "subtitle": "Wähle ein Video (MP4, WebM, MOV) und die App erstellt den Sticker direkt mit dessen Ton.",
+    "emptyTitle": "Sticker aus Video erstellen",
+    "emptyDesc": "Das Video wird zu einem animierten oder statischen Sticker und der Ton automatisch zu Opus (max. 10s) konvertiert.",
+    "pickVideo": "Video auswählen",
+    "changeVideo": "Video wechseln",
+    "requirementsHint": "Benötigt WhatsApp für Android 2.26.48.10 oder neuer für Sticker-Töne.",
+    "invalidVideoType": "Bitte wähle eine Videodatei (MP4, WebM oder MOV).",
+    "pickVideoFirst": "Wähle zuerst ein Video aus.",
+    "playPreview": "Vorschau mit Ton abspielen",
+    "pausePreview": "Vorschau pausieren",
+    "trimLabel": "Videoausschnitt (max. 10s)",
+    "startLabel": "Start",
+    "endLabel": "Ende",
+    "frameLabel": "Standbild",
+    "modeAnimated": "Animiert",
+    "modeStatic": "Statisch",
+    "fitCover": "Ausfüllen",
+    "fitContain": "Einpassen",
+    "packLabel": "Zielpaket",
+    "packEmptyAnyType": "Leer · statisch oder animiert möglich",
+    "noCompatibleAnimatedPack": "Kein animiertes Paket verfügbar. Erstelle ein neues Paket zum Speichern.",
+    "noCompatibleStaticPack": "Kein statisches Paket verfügbar. Erstelle ein neues Paket zum Speichern.",
+    "createButton": "Sticker mit Ton erstellen",
+    "createPackFirstButton": "Paket erstellen & speichern",
+    "statusProcessing": "Wird verarbeitet…",
+    "statusExtractingAudio": "Ton wird extrahiert & kodiert (Opus)…",
+    "statusEncodingSticker": "WebP-Sticker wird erstellt…",
+    "statusSaving": "Wird im Paket gespeichert…",
+    "createdToast": "Sticker mit Ton erstellt ({stickerSize} · Ton {soundSize})."
   }
 };

@@ -94,8 +94,13 @@ class StickerContentProvider : ContentProvider() {
             METADATA_CODE_FOR_SINGLE_PACK -> "vnd.android.cursor.item/vnd.$authority.$METADATA"
             STICKERS_CODE -> "vnd.android.cursor.dir/vnd.$authority.$STICKERS"
             STICKERS_ASSET_CODE -> {
-                val fileName = uri.lastPathSegment.orEmpty()
-                if (fileName.lowercase().endsWith(".png")) "image/png" else "image/webp"
+                val fileName = uri.lastPathSegment.orEmpty().lowercase()
+                when {
+                    fileName.endsWith(".png") -> "image/png"
+                    fileName.endsWith(".opus") -> "audio/ogg"
+                    fileName.endsWith(".m4a") -> "audio/mp4"
+                    else -> "image/webp"
+                }
             }
             else -> throw IllegalArgumentException("URI desconhecida: $uri")
         }
@@ -147,6 +152,7 @@ class StickerContentProvider : ContentProvider() {
                         sticker.imageFile,
                         TextUtils.join(",", sticker.emojis),
                         sticker.accessibilityText,
+                        sticker.soundFile.ifEmpty { null },
                     ),
                 )
             }
@@ -177,7 +183,9 @@ class StickerContentProvider : ContentProvider() {
         }
         val pack = StickerContents.findPack(ctx, identifier) ?: return null
         val allowed = pack.trayImageFile == fileName ||
-            pack.stickers.any { it.imageFile == fileName }
+            pack.stickers.any {
+                it.imageFile == fileName || (it.soundFile.isNotEmpty() && it.soundFile == fileName)
+            }
         if (!allowed) return null
 
         val file = StickerContents.stickerFile(ctx, identifier, fileName)
@@ -202,6 +210,7 @@ class StickerContentProvider : ContentProvider() {
         const val STICKER_FILE_NAME_IN_QUERY = "sticker_file_name"
         const val STICKER_FILE_EMOJI_IN_QUERY = "sticker_emoji"
         const val STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY = "sticker_accessibility_text"
+        const val STICKER_SOUND_FILE_NAME_IN_QUERY = "sticker_sound_file_name"
 
         private const val METADATA = "metadata"
         private const val STICKERS = "stickers"
@@ -232,6 +241,7 @@ class StickerContentProvider : ContentProvider() {
             STICKER_FILE_NAME_IN_QUERY,
             STICKER_FILE_EMOJI_IN_QUERY,
             STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY,
+            STICKER_SOUND_FILE_NAME_IN_QUERY,
         )
 
         /** Authority usada no AndroidManifest e no Intent do WhatsApp. */

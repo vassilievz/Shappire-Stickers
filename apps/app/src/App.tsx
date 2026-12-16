@@ -7,6 +7,7 @@ import { HomePage } from '@/features/home/HomePage';
 import { PackDetailPage } from '@/features/packs/PackDetailPage';
 import { PacksPage } from '@/features/packs/PacksPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
+import { SoundStickerPage } from '@/features/sound/SoundStickerPage';
 import { ToastHost } from '@/shared/components/overlays';
 import { useSettingsStore } from '@/state/settingsStore';
 import { ensureBodyScrollUnlocked } from '@/shared/utils/bodyScrollLock';
@@ -49,6 +50,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/pacotes" element={<PacksPage />} />
           <Route path="/pacotes/:packId" element={<PackDetailPage />} />
+          <Route path="/som" element={<SoundStickerPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
         </Route>
         <Route path="/editor" element={<EditorPage />} />

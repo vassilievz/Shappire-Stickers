@@ -1,4 +1,5 @@
-import { ImagePlus, Images, Plus, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Images, Plus, Sparkles, Volume2 } from 'lucide-react';
 import {
   DEFAULT_AUTHOR_DISPLAY_NAME,
   INSTAGRAM_HANDLE,
@@ -7,6 +8,8 @@ import {
 } from '@/config/attribution';
 import type { StickerPack, StickerRecord } from '@/domain/stickerPack';
 import { openExternalLink } from '@/services/native/externalLinks';
+import { readStickerSoundDataUrl } from '@/services/packs/packService';
+import { formatBytes } from '@/shared/utils/format';
 import { Button } from '@/shared/components/primitives';
 import { BottomSheet } from '@/shared/components/overlays';
 import { BlurFade } from '@/shared/components/motion';
@@ -41,6 +44,36 @@ export function PackDetailStickerSheet({
   onRemove: (stickerId: string) => void;
 }) {
   const { t } = useTranslation();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingSound, setPlayingSound] = useState(false);
+
+  useEffect(() => {
+    if (!open && audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+      setPlayingSound(false);
+    }
+  }, [open]);
+
+  const handlePlaySound = async () => {
+    if (!sticker?.soundFileName) return;
+    if (audioRef.current && playingSound) {
+      audioRef.current.pause();
+      setPlayingSound(false);
+      return;
+    }
+    try {
+      const dataUrl = await readStickerSoundDataUrl(pack.id, sticker.soundFileName);
+      const audio = new Audio(dataUrl);
+      audioRef.current = audio;
+      audio.onended = () => setPlayingSound(false);
+      audio.onerror = () => setPlayingSound(false);
+      await audio.play();
+      setPlayingSound(true);
+    } catch {
+      setPlayingSound(false);
+    }
+  };
 
   return (
     <BottomSheet open={open} title={sticker ? t('packDetail.sheetStickerTitle') : undefined} onClose={onClose}>
@@ -89,6 +122,20 @@ export function PackDetailStickerSheet({
                 {t('packDetail.animatedInfo')} ·{' '}
                 {sticker.durationMs ? `${(sticker.durationMs / 1000).toFixed(1)}s` : 'GIF'}
               </p>
+            ) : null}
+            {sticker.soundFileName ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void handlePlaySound()}
+                icon={<Volume2 className="size-3.5" aria-hidden />}
+              >
+                {playingSound ? t('packDetail.stopSound') : t('packDetail.playSound')}
+                {sticker.soundDurationMs
+                  ? ` · ${(sticker.soundDurationMs / 1000).toFixed(1)}s`
+                  : ''}
+                {sticker.soundSizeBytes ? ` (${formatBytes(sticker.soundSizeBytes)})` : ''}
+              </Button>
             ) : null}
           </div>
 

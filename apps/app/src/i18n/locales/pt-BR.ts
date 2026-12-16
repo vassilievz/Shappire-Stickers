@@ -6,7 +6,8 @@ export const ptBR = {
     "home": "Início",
     "packs": "Pacotes",
     "create": "Criar",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "sound": "Com som"
   },
   "common": {
     "back": "Voltar",
@@ -144,7 +145,10 @@ export const ptBR = {
     "verifySuccessNative": "Pacote válido: arquivos conferidos no dispositivo.",
     "verifySuccessRules": "Pacote válido segundo as regras do WhatsApp.",
     "issuesFound": "{count} pendência(s) encontrada(s).",
-    "addedToWhatsApp": "Pacote adicionado ao WhatsApp."
+    "addedToWhatsApp": "Pacote adicionado ao WhatsApp.",
+    "soundBadge": "Figurinha com som",
+    "playSound": "Ouvir som",
+    "stopSound": "Parar som"
   },
   "whatsapp": {
     "minPackRuleTitle": "Mínimo de {min} figurinhas por pacote",
@@ -509,6 +513,42 @@ export const ptBR = {
     "WHATSAPP_ADD_FAILED": "O WhatsApp não pôde adicionar o pacote.",
     "PERMISSION_DENIED": "Permissão negada pelo sistema.",
     "UNSUPPORTED_FORMAT": "Formato de imagem não suportado. Use PNG, JPEG, WebP ou GIF.",
-    "UNKNOWN": "Ocorreu um erro inesperado."
+    "UNKNOWN": "Ocorreu um erro inesperado.",
+    "AUDIO_UNSUPPORTED": "Este dispositivo não suporta processamento de áudio.",
+    "AUDIO_DECODE_FAILED": "Não foi possível ler o áudio deste vídeo. Verifique se ele possui som.",
+    "AUDIO_ENCODE_FAILED": "Não foi possível converter o som do vídeo para Opus.",
+    "SOUND_TOO_LARGE": "O som ficou acima do limite de 256 KB do WhatsApp. Tente um trecho mais curto."
+  },
+  "sound": {
+    "title": "Figurinhas com som",
+    "subtitle": "Escolha um vídeo (MP4, WebM, MOV) e o app cria a figurinha usando o próprio som dele.",
+    "emptyTitle": "Criar figurinha a partir de vídeo",
+    "emptyDesc": "O vídeo vira uma figurinha animada ou estática e o áudio é convertido automaticamente para Opus (até 10s).",
+    "pickVideo": "Escolher vídeo",
+    "changeVideo": "Trocar vídeo",
+    "requirementsHint": "Requer WhatsApp para Android 2.26.48.10 ou superior para tocar o som.",
+    "invalidVideoType": "Selecione um arquivo de vídeo (MP4, WebM ou MOV).",
+    "pickVideoFirst": "Escolha um vídeo primeiro.",
+    "playPreview": "Reproduzir prévia com som",
+    "pausePreview": "Pausar prévia",
+    "trimLabel": "Trecho do vídeo (máx. 10s)",
+    "startLabel": "Início",
+    "endLabel": "Fim",
+    "frameLabel": "Quadro da imagem",
+    "modeAnimated": "Animada",
+    "modeStatic": "Estática",
+    "fitCover": "Preencher",
+    "fitContain": "Inteiro",
+    "packLabel": "Pacote de destino",
+    "packEmptyAnyType": "Vazio · aceita estática ou animada",
+    "noCompatibleAnimatedPack": "Nenhum pacote animado disponível. Crie um novo pacote para salvar.",
+    "noCompatibleStaticPack": "Nenhum pacote estático disponível. Crie um novo pacote para salvar.",
+    "createButton": "Criar figurinha com som",
+    "createPackFirstButton": "Criar pacote e salvar",
+    "statusProcessing": "Processando…",
+    "statusExtractingAudio": "Extraindo e convertendo som (Opus)…",
+    "statusEncodingSticker": "Gerando figurinha WebP…",
+    "statusSaving": "Salvando no pacote…",
+    "createdToast": "Figurinha com som criada ({stickerSize} · som {soundSize})."
   }
 };

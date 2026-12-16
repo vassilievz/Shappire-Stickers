@@ -1,4 +1,4 @@
-import { STICKER_FILE_EXTENSION, WHATSAPP_LIMITS } from '@/config/whatsapp';
+import { STICKER_FILE_EXTENSION, STICKER_SOUND_EXTENSION, WHATSAPP_LIMITS } from '@/config/whatsapp';
 import type { AppErrorCode } from '@/shared/errors';
 import { nowIso } from '@/shared/utils/format';
 import { hashObject } from '@/shared/utils/hash';
@@ -26,6 +26,12 @@ export interface StickerRecord {
   isAnimated?: boolean;
   
   durationMs?: number;
+
+  soundFileName?: string;
+
+  soundSizeBytes?: number;
+
+  soundDurationMs?: number;
 }
 
 
@@ -140,6 +146,8 @@ export function computePackContentHash(pack: StickerPack): string {
       size: sticker.sizeBytes,
       emojis: sticker.emojis,
       accessibilityText: sticker.accessibilityText,
+      soundFile: sticker.soundFileName ?? null,
+      soundSize: sticker.soundSizeBytes ?? null,
     })),
   });
 }
@@ -168,6 +176,14 @@ export function packToSummary(pack: StickerPack): StickerPackSummary {
 
 export function stickerFileNameForIndex(index: number): string {
   return `sticker_${String(index + 1).padStart(2, '0')}${STICKER_FILE_EXTENSION}`;
+}
+
+export function stickerSoundFileNameForSticker(
+  stickerFileName: string,
+  extension: '.opus' | '.m4a' = STICKER_SOUND_EXTENSION,
+): string {
+  const stem = stickerFileName.replace(/\.[^.]+$/, '');
+  return `${stem}${extension}`;
 }
 
 

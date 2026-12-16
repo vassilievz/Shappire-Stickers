@@ -1,4 +1,4 @@
-import { ImagePlus, Plus } from 'lucide-react';
+import { ImagePlus, Plus, Volume2 } from 'lucide-react';
 import { WHATSAPP_LIMITS } from '@/config/whatsapp';
 import type { StickerPack, StickerRecord } from '@/domain/stickerPack';
 import { Button, EmptyState, SectionTitle } from '@/shared/components/primitives';
@@ -60,6 +60,14 @@ export function PackDetailStickerGrid({
                   {sticker.isAnimated ? (
                     <span className="absolute right-1.5 top-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold text-on-accent">
                       GIF
+                    </span>
+                  ) : null}
+                  {sticker.soundFileName ? (
+                    <span
+                      aria-label={t('packDetail.soundBadge')}
+                      className="absolute bottom-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-black/70 text-white"
+                    >
+                      <Volume2 className="size-3" aria-hidden />
                     </span>
                   ) : null}
                 </span>

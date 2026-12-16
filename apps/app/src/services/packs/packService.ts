@@ -4,6 +4,7 @@ import {
   createStickerPack,
   nextStickerFileName,
   packCapacity,
+  stickerSoundFileNameForSticker,
   updateStickerPack,
   type CreateStickerPackInput,
   type StickerPack,
@@ -101,12 +102,21 @@ export async function deletePack(packId: string): Promise<StickerPack[]> {
   if (pack) {
     for (const sticker of pack.stickers) {
       await deleteStickerFile(packId, sticker.fileName);
+      if (sticker.soundFileName) {
+        await deleteStickerFile(packId, sticker.soundFileName);
+      }
     }
   }
   const remaining = await deletePackRecord(packId);
   await writeWhatsAppContents(remaining);
   log.info(`Pacote excluído: ${packId}`);
   return remaining;
+}
+
+export interface StickerSoundInput {
+  base64: string;
+  durationMs: number;
+  extension?: '.opus' | '.m4a';
 }
 
 export interface AddStickerInput {
@@ -118,6 +128,7 @@ export interface AddStickerInput {
   hasDrawing?: boolean;
   isAnimated?: boolean;
   durationMs?: number;
+  sound?: StickerSoundInput;
 }
 
 function normalizeEmojis(emojis?: string[]): string[] {
@@ -165,6 +176,20 @@ export async function addStickerToPack(
     base64: input.artwork.base64,
   });
 
+  let soundFileName: string | undefined;
+  let soundSizeBytes: number | undefined;
+  let soundDurationMs: number | undefined;
+  if (input.sound) {
+    const candidateSoundName = stickerSoundFileNameForSticker(fileName, input.sound.extension);
+    const soundWrite = await writeStickerFile(pack.id, {
+      fileName: candidateSoundName,
+      base64: input.sound.base64,
+    });
+    soundFileName = candidateSoundName;
+    soundSizeBytes = soundWrite.sizeBytes;
+    soundDurationMs = Math.round(input.sound.durationMs);
+  }
+
   const sticker: StickerRecord = {
     id: createId('stk'),
     fileName,
@@ -178,6 +203,13 @@ export async function addStickerToPack(
     hasDrawing: input.hasDrawing ?? false,
     isAnimated,
     durationMs: input.durationMs,
+    ...(soundFileName
+      ? {
+          soundFileName,
+          soundSizeBytes,
+          soundDurationMs,
+        }
+      : {}),
   };
 
   const tray =
@@ -242,6 +274,9 @@ export async function removeStickerFromPack(packId: string, stickerId: string): 
   if (!sticker) throw new AppError('NOT_FOUND', 'Figurinha não encontrada.');
 
   await deleteStickerFile(packId, sticker.fileName);
+  if (sticker.soundFileName) {
+    await deleteStickerFile(packId, sticker.soundFileName);
+  }
 
   const remaining = pack.stickers.filter((item) => item.id !== stickerId);
   const keepTray = pack.trayImage?.fileName ? pack.trayImage : null;
@@ -320,6 +355,12 @@ export async function updateStickerMeta(
 export async function readStickerDataUrl(packId: string, fileName: string): Promise<string> {
   const file = await getFileSystemGateway().readBinaryFile(packStickerPath(packId, fileName));
   const mime = fileName.toLowerCase().endsWith('.png') ? 'image/png' : 'image/webp';
+  return `data:${mime};base64,${file.base64}`;
+}
+
+export async function readStickerSoundDataUrl(packId: string, soundFileName: string): Promise<string> {
+  const file = await getFileSystemGateway().readBinaryFile(packStickerPath(packId, soundFileName));
+  const mime = soundFileName.toLowerCase().endsWith('.m4a') ? 'audio/mp4' : 'audio/ogg';
   return `data:${mime};base64,${file.base64}`;
 }
 

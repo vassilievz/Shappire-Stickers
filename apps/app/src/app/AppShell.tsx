@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { House, Package, Plus, Settings } from 'lucide-react';
+import { House, Package, Plus, Settings, Volume2 } from 'lucide-react';
 import { cx } from '@/shared/utils/cx';
 import { useTranslation } from '@/i18n';
 import { useEditorStore } from '@/features/editor/store/editorStore';
@@ -9,6 +9,7 @@ const MAIN_NAV = [
   { to: '/', labelKey: 'nav.home' as const, icon: House, end: true, kind: 'link' as const },
   { to: '/pacotes', labelKey: 'nav.packs' as const, icon: Package, end: false, kind: 'link' as const },
   { labelKey: 'nav.create' as const, icon: Plus, kind: 'create' as const },
+  { to: '/som', labelKey: 'nav.sound' as const, icon: Volume2, end: false, kind: 'link' as const },
   { to: '/configuracoes', labelKey: 'nav.settings' as const, icon: Settings, end: false, kind: 'link' as const },
 ] as const;
 

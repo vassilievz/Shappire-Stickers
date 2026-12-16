@@ -1,4 +1,8 @@
-import { WHATSAPP_LIMITS, WHATSAPP_METADATA_PATTERN } from '@/config/whatsapp';
+import {
+  STICKER_SOUND_ALLOWED_EXTENSIONS,
+  WHATSAPP_LIMITS,
+  WHATSAPP_METADATA_PATTERN,
+} from '@/config/whatsapp';
 import { t } from '@/i18n';
 import { AppError } from '@/shared/errors';
 import type { AppErrorCode } from '@/shared/errors';
@@ -226,6 +230,65 @@ export interface ValidatePackOptions {
   trayFileExists?: boolean;
 }
 
+export function validateStickerSound(sticker: {
+  soundFileName?: string;
+  soundSizeBytes?: number;
+  soundDurationMs?: number;
+}): ValidationIssue[] {
+  const fileName = sticker.soundFileName?.trim();
+  if (!fileName) return [];
+
+  const issues: ValidationIssue[] = [];
+  if (
+    fileName.length > WHATSAPP_LIMITS.STICKER_SOUND_MAX_FILENAME_LENGTH ||
+    fileName.includes('/') ||
+    fileName.includes('..')
+  ) {
+    issues.push(
+      errorIssue(
+        'SOUND_INVALID_NAME',
+        `Nome de arquivo de som inválido: ${fileName}.`,
+        'sound',
+      ),
+    );
+  }
+  const lower = fileName.toLowerCase();
+  if (!STICKER_SOUND_ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+    issues.push(
+      errorIssue(
+        'SOUND_INVALID_FORMAT',
+        `${fileName} precisa estar em .opus ou .m4a.`,
+        'sound',
+      ),
+    );
+  }
+  if (
+    typeof sticker.soundSizeBytes === 'number' &&
+    sticker.soundSizeBytes > WHATSAPP_LIMITS.STICKER_SOUND_MAX_BYTES
+  ) {
+    issues.push(
+      errorIssue(
+        'SOUND_TOO_LARGE',
+        `${fileName} excede o limite de ${Math.round(WHATSAPP_LIMITS.STICKER_SOUND_MAX_BYTES / 1024)} KB.`,
+        'sound',
+      ),
+    );
+  }
+  if (
+    typeof sticker.soundDurationMs === 'number' &&
+    sticker.soundDurationMs > WHATSAPP_LIMITS.STICKER_SOUND_MAX_DURATION_MS
+  ) {
+    issues.push(
+      errorIssue(
+        'SOUND_TOO_LONG',
+        `${fileName} excede o limite de ${WHATSAPP_LIMITS.STICKER_SOUND_MAX_DURATION_MS / 1000}s.`,
+        'sound',
+      ),
+    );
+  }
+  return issues;
+}
+
 export function validateStickerRecord(
   sticker: StickerRecord,
   fileInfo?: StickerFileInfo,
@@ -247,6 +310,7 @@ export function validateStickerRecord(
   );
   issues.push(...validateEmojis(sticker.emojis));
   issues.push(...validateAccessibilityText(sticker.accessibilityText));
+  issues.push(...validateStickerSound(sticker));
   return issues;
 }
 

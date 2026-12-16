@@ -26,7 +26,11 @@ export type AppErrorCode =
   | 'WHATSAPP_NOT_INSTALLED'
   | 'WHATSAPP_ADD_FAILED'
   | 'PERMISSION_DENIED'
-  | 'UNSUPPORTED_FORMAT';
+  | 'UNSUPPORTED_FORMAT'
+  | 'AUDIO_UNSUPPORTED'
+  | 'AUDIO_DECODE_FAILED'
+  | 'AUDIO_ENCODE_FAILED'
+  | 'SOUND_TOO_LARGE';
 
 export interface AppErrorOptions {
   cause?: unknown;
@@ -92,6 +96,10 @@ const FRIENDLY_MESSAGES: Partial<Record<AppErrorCode, string>> = {
   WHATSAPP_ADD_FAILED: 'O WhatsApp não conseguiu adicionar este pacote.',
   PERMISSION_DENIED: 'Permissão negada pelo sistema.',
   UNSUPPORTED_FORMAT: 'Formato de imagem não suportado. Use PNG, JPEG, WebP ou GIF.',
+  AUDIO_UNSUPPORTED: 'Este dispositivo não suporta processamento de áudio.',
+  AUDIO_DECODE_FAILED: 'Não foi possível ler o áudio deste vídeo. Verifique se ele possui som.',
+  AUDIO_ENCODE_FAILED: 'Não foi possível converter o som do vídeo para Opus.',
+  SOUND_TOO_LARGE: 'O som ficou acima do limite de 256 KB do WhatsApp. Tente um trecho mais curto.',
 };
 
 export function friendlyMessage(error: unknown): string {

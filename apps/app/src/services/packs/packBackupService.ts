@@ -38,7 +38,7 @@ export async function createPackZip(packId: string): Promise<ExportedPackArchive
   // 1. Add manifest
   zip.file('pack.json', JSON.stringify(pack, null, 2));
 
-  // 2. Add stickers
+  // 2. Add stickers (and optional sounds)
   for (const sticker of pack.stickers) {
     try {
       const path = packStickerPath(pack.id, sticker.fileName);
@@ -46,6 +46,15 @@ export async function createPackZip(packId: string): Promise<ExportedPackArchive
       zip.file(sticker.fileName, binary.base64, { base64: true });
     } catch (err) {
       log.warn(`Não foi possível incluir a figurinha ${sticker.fileName} no backup:`, err);
+    }
+    if (sticker.soundFileName) {
+      try {
+        const soundPath = packStickerPath(pack.id, sticker.soundFileName);
+        const soundBinary = await gateway.readBinaryFile(soundPath);
+        zip.file(sticker.soundFileName, soundBinary.base64, { base64: true });
+      } catch (err) {
+        log.warn(`Não foi possível incluir o som ${sticker.soundFileName} no backup:`, err);
+      }
     }
   }
 
@@ -116,11 +125,28 @@ export async function importPackFromZip(file: File | Blob): Promise<StickerPack>
       base64,
     });
 
+    let importedSoundFileName = st.soundFileName;
+    if (st.soundFileName) {
+      const soundZipEntry = zip.file(st.soundFileName);
+      if (soundZipEntry) {
+        const soundBase64 = await soundZipEntry.async('base64');
+        await writeStickerFile(newPackId, {
+          fileName: st.soundFileName,
+          base64: soundBase64,
+        });
+      } else {
+        importedSoundFileName = undefined;
+      }
+    }
+
     importedStickers.push({
       ...st,
       id: createId('stk'),
       createdAt: timestamp,
       projectId: null,
+      ...(importedSoundFileName
+        ? { soundFileName: importedSoundFileName }
+        : { soundFileName: undefined, soundSizeBytes: undefined, soundDurationMs: undefined }),
     });
   }
 

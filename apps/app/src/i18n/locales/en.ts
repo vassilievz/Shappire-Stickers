@@ -6,7 +6,8 @@ export const en = {
     "home": "Home",
     "packs": "Packs",
     "create": "Create",
-    "settings": "Settings"
+    "settings": "Settings",
+    "sound": "Sound"
   },
   "common": {
     "back": "Back",
@@ -144,7 +145,10 @@ export const en = {
     "verifySuccessNative": "Pack is valid: files checked on the device.",
     "verifySuccessRules": "Pack is valid according to WhatsApp rules.",
     "issuesFound": "{count} issue(s) found.",
-    "addedToWhatsApp": "Pack added to WhatsApp."
+    "addedToWhatsApp": "Pack added to WhatsApp.",
+    "soundBadge": "Sticker with sound",
+    "playSound": "Play sound",
+    "stopSound": "Stop sound"
   },
   "whatsapp": {
     "minPackRuleTitle": "At least {min} stickers per pack",
@@ -509,6 +513,42 @@ export const en = {
     "WHATSAPP_ADD_FAILED": "WhatsApp could not add this sticker pack.",
     "PERMISSION_DENIED": "Permission denied by the system.",
     "UNSUPPORTED_FORMAT": "Unsupported image format. Use PNG, JPEG, WebP or GIF.",
-    "UNKNOWN": "An unexpected error occurred."
+    "UNKNOWN": "An unexpected error occurred.",
+    "AUDIO_UNSUPPORTED": "This device does not support audio processing.",
+    "AUDIO_DECODE_FAILED": "Could not read audio from this video. Make sure it has sound.",
+    "AUDIO_ENCODE_FAILED": "Could not convert the video sound to Opus.",
+    "SOUND_TOO_LARGE": "The sound exceeded WhatsApp’s 256 KB limit. Try a shorter clip."
+  },
+  "sound": {
+    "title": "Sound stickers",
+    "subtitle": "Pick a video (MP4, WebM, MOV) and the app creates the sticker using its own sound.",
+    "emptyTitle": "Create sticker from video",
+    "emptyDesc": "The video becomes an animated or static sticker and its audio is converted automatically to Opus (up to 10s).",
+    "pickVideo": "Choose video",
+    "changeVideo": "Change video",
+    "requirementsHint": "Requires WhatsApp for Android 2.26.48.10 or newer to play sticker sounds.",
+    "invalidVideoType": "Select a video file (MP4, WebM, or MOV).",
+    "pickVideoFirst": "Choose a video first.",
+    "playPreview": "Play preview with sound",
+    "pausePreview": "Pause preview",
+    "trimLabel": "Video clip (max 10s)",
+    "startLabel": "Start",
+    "endLabel": "End",
+    "frameLabel": "Still frame",
+    "modeAnimated": "Animated",
+    "modeStatic": "Static",
+    "fitCover": "Fill",
+    "fitContain": "Fit",
+    "packLabel": "Destination pack",
+    "packEmptyAnyType": "Empty · accepts static or animated",
+    "noCompatibleAnimatedPack": "No animated pack available. Create a new pack to save.",
+    "noCompatibleStaticPack": "No static pack available. Create a new pack to save.",
+    "createButton": "Create sound sticker",
+    "createPackFirstButton": "Create pack & save",
+    "statusProcessing": "Processing…",
+    "statusExtractingAudio": "Extracting & encoding audio (Opus)…",
+    "statusEncodingSticker": "Generating WebP sticker…",
+    "statusSaving": "Saving to pack…",
+    "createdToast": "Sound sticker created ({stickerSize} · sound {soundSize})."
   }
 };

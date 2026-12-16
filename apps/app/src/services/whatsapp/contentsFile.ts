@@ -5,6 +5,7 @@ export interface WhatsAppStickerEntry {
   image_file: string;
   emojis: string[];
   accessibility_text: string;
+  sound_file?: string;
 }
 
 export interface WhatsAppPackEntry {
@@ -32,12 +33,17 @@ export function toWhatsAppStickerEntry(sticker: {
   fileName: string;
   emojis: string[];
   accessibilityText: string;
+  soundFileName?: string;
 }): WhatsAppStickerEntry {
-  return {
+  const entry: WhatsAppStickerEntry = {
     image_file: sticker.fileName,
     emojis: sticker.emojis,
     accessibility_text: sanitizeAccessibilityText(sticker.accessibilityText),
   };
+  if (sticker.soundFileName && sticker.soundFileName.trim() !== '') {
+    entry.sound_file = sticker.soundFileName.trim();
+  }
+  return entry;
 }
 
 export function toWhatsAppPackEntry(pack: StickerPack): WhatsAppPackEntry {

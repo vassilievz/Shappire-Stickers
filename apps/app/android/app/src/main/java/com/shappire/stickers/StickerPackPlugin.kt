@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import androidx.activity.result.ActivityResult
@@ -155,6 +156,44 @@ class StickerPackPlugin : Plugin() {
                 errors.put(issue("EMOJI_REQUIRED", "${sticker.imageFile} não tem emoji."))
             } else if (sticker.emojis.size > MAX_EMOJIS) {
                 errors.put(issue("EMOJI_TOO_MANY", "${sticker.imageFile} tem mais de $MAX_EMOJIS emojis."))
+            }
+
+            if (sticker.soundFile.isNotEmpty()) {
+                val soundName = sticker.soundFile
+                val soundNameLower = soundName.lowercase()
+                if (soundName.length > MAX_SOUND_FILENAME_LENGTH || soundName.contains("/") || soundName.contains("..")) {
+                    errors.put(issue("SOUND_INVALID_NAME", "Nome de arquivo de som inválido: $soundName."))
+                } else if (!soundNameLower.endsWith(".opus") && !soundNameLower.endsWith(".m4a")) {
+                    errors.put(issue("SOUND_INVALID_FORMAT", "$soundName precisa estar em .opus ou .m4a."))
+                } else {
+                    val soundFile = StickerContents.stickerFile(ctx, identifier, soundName)
+                    if (!soundFile.exists()) {
+                        errors.put(issue("SOUND_FILE_MISSING", "Arquivo de som ausente: $soundName."))
+                    } else {
+                        if (soundFile.length() > STICKER_SOUND_MAX_BYTES) {
+                            errors.put(
+                                issue(
+                                    "SOUND_TOO_LARGE",
+                                    "$soundName tem ${soundFile.length() / 1024} KB e o limite é ${STICKER_SOUND_MAX_BYTES / 1024} KB.",
+                                ),
+                            )
+                        }
+                        if (soundNameLower.endsWith(".opus") && !isOggFile(soundFile)) {
+                            errors.put(issue("SOUND_INVALID_CONTAINER", "$soundName não é um arquivo Ogg/Opus válido."))
+                        } else if (soundNameLower.endsWith(".m4a") && !isMp4File(soundFile)) {
+                            errors.put(issue("SOUND_INVALID_CONTAINER", "$soundName não é um arquivo MP4/AAC válido."))
+                        }
+                        val durationMs = audioDurationMs(soundFile)
+                        if (durationMs != null && durationMs > STICKER_SOUND_MAX_DURATION_MS) {
+                            errors.put(
+                                issue(
+                                    "SOUND_TOO_LONG",
+                                    "$soundName tem mais de ${STICKER_SOUND_MAX_DURATION_MS / 1000}s.",
+                                ),
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -401,6 +440,44 @@ class StickerPackPlugin : Plugin() {
         false
     }
 
+    /** Verifica o cabeçalho `OggS` (container Ogg/Opus). */
+    private fun isOggFile(file: File): Boolean = try {
+        RandomAccessFile(file, "r").use { raf ->
+            val header = ByteArray(4)
+            if (raf.read(header) != 4) return false
+            String(header, 0, 4, Charsets.US_ASCII) == "OggS"
+        }
+    } catch (error: Exception) {
+        false
+    }
+
+    /** Verifica o box `ftyp` nos bytes 4..7 (container MP4/M4A). */
+    private fun isMp4File(file: File): Boolean = try {
+        RandomAccessFile(file, "r").use { raf ->
+            val header = ByteArray(8)
+            if (raf.read(header) != 8) return false
+            String(header, 4, 4, Charsets.US_ASCII) == "ftyp"
+        }
+    } catch (error: Exception) {
+        false
+    }
+
+    /** Lê a duração do áudio em milissegundos usando MediaMetadataRetriever. */
+    private fun audioDurationMs(file: File): Long? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.absolutePath)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        } catch (error: Exception) {
+            null
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     companion object {
         const val CONSUMER_PACKAGE = "com.whatsapp"
         const val BUSINESS_PACKAGE = "com.whatsapp.w4b"
@@ -419,6 +496,9 @@ class StickerPackPlugin : Plugin() {
         private const val STICKER_DIMENSION = 512
         private const val STATIC_STICKER_MAX_BYTES = 100 * 1024L
         private const val ANIMATED_STICKER_MAX_BYTES = 500 * 1024L
+        private const val STICKER_SOUND_MAX_BYTES = 256 * 1024L
+        private const val STICKER_SOUND_MAX_DURATION_MS = 10_000L
+        private const val MAX_SOUND_FILENAME_LENGTH = 128
         private const val TRAY_MAX_BYTES = 50 * 1024L
         private const val TRAY_MIN_DIMENSION = 24
         private const val TRAY_MAX_DIMENSION = 512

@@ -6,7 +6,8 @@ export const hi = {
     "home": "होम",
     "packs": "पैक्स",
     "create": "बनाएं",
-    "settings": "सेटिंग्स"
+    "settings": "सेटिंग्स",
+    "sound": "ध्वनि"
   },
   "common": {
     "back": "वापस",
@@ -144,7 +145,10 @@ export const hi = {
     "verifySuccessNative": "पैक वैध है: फ़ाइलें डिवाइस पर जांची गईं।",
     "verifySuccessRules": "पैक WhatsApp नियमों के अनुसार वैध है।",
     "issuesFound": "{count} समस्या(एं) मिलीं।",
-    "addedToWhatsApp": "पैक WhatsApp में जोड़ा गया।"
+    "addedToWhatsApp": "पैक WhatsApp में जोड़ा गया।",
+    "soundBadge": "ध्वनि वाला स्टिकर",
+    "playSound": "ध्वनि चलाएं",
+    "stopSound": "ध्वनि रोकें"
   },
   "whatsapp": {
     "minPackRuleTitle": "प्रति पैक कम से कम {min} स्टिकर",
@@ -509,6 +513,42 @@ export const hi = {
     "WHATSAPP_ADD_FAILED": "व्हाट्सएप इस स्टिकर पैक को नहीं जोड़ सका।",
     "PERMISSION_DENIED": "सिस्टम द्वारा अनुमति अस्वीकार कर दी गई।",
     "UNSUPPORTED_FORMAT": "असमर्थित छवि प्रारूप। PNG, JPEG, WebP या GIF का उपयोग करें।",
-    "UNKNOWN": "एक अप्रत्याशित त्रुटि उत्पन्न हुई।"
+    "UNKNOWN": "एक अप्रत्याशित त्रुटि उत्पन्न हुई।",
+    "AUDIO_UNSUPPORTED": "यह डिवाइस ऑडियो प्रोसेसिंग का समर्थन नहीं करता।",
+    "AUDIO_DECODE_FAILED": "इस वीडियो से ऑडियो नहीं पढ़ा जा सका। सुनिश्चित करें कि इसमें आवाज़ है।",
+    "AUDIO_ENCODE_FAILED": "वीडियो की आवाज़ को Opus में बदला नहीं जा सका।",
+    "SOUND_TOO_LARGE": "ऑडियो WhatsApp की 256 KB सीमा से बड़ा है। छोटा हिस्सा चुनें।"
+  },
+  "sound": {
+    "title": "ध्वनि वाले स्टिकर",
+    "subtitle": "कोई वीडियो (MP4, WebM, MOV) चुनें और ऐप उसी की आवाज़ के साथ स्टिकर बना देगा।",
+    "emptyTitle": "वीडियो से स्टिकर बनाएं",
+    "emptyDesc": "वीडियो एनिमेटेड या स्थिर स्टिकर बन जाता है और उसकी आवाज़ अपने आप Opus (अधिकतम 10 सेकंड) में बदल जाती है।",
+    "pickVideo": "वीडियो चुनें",
+    "changeVideo": "वीडियो बदलें",
+    "requirementsHint": "ध्वनि चलाने के लिए Android के लिए WhatsApp 2.26.48.10 या नया संस्करण आवश्यक है।",
+    "invalidVideoType": "कृपया एक वीडियो फ़ाइल (MP4, WebM या MOV) चुनें।",
+    "pickVideoFirst": "पहले एक वीडियो चुनें।",
+    "playPreview": "ध्वनि के साथ पूर्वावलोकन चलाएं",
+    "pausePreview": "पूर्वावलोकन रोकें",
+    "trimLabel": "वीडियो क्लिप (अधिकतम 10s)",
+    "startLabel": "शुरू",
+    "endLabel": "अंत",
+    "frameLabel": "छवि फ्रेम",
+    "modeAnimated": "एनिमेटेड",
+    "modeStatic": "स्थिर",
+    "fitCover": "भरें",
+    "fitContain": "पूरा दिखाएं",
+    "packLabel": "लक्ष्य पैक",
+    "packEmptyAnyType": "खाली · स्थिर या एनिमेटेड स्वीकार करता है",
+    "noCompatibleAnimatedPack": "कोई एनिमेटेड पैक उपलब्ध नहीं है। सहेजने के लिए नया पैक बनाएं।",
+    "noCompatibleStaticPack": "कोई स्थिर पैक उपलब्ध नहीं है। सहेजने के लिए नया पैक बनाएं।",
+    "createButton": "ध्वनि वाला स्टिकर बनाएं",
+    "createPackFirstButton": "पैक बनाएं और सहेजें",
+    "statusProcessing": "प्रोसेस हो रहा है…",
+    "statusExtractingAudio": "ऑडियो निकाला और Opus में बदला जा रहा है…",
+    "statusEncodingSticker": "WebP स्टिकर बनाया जा रहा है…",
+    "statusSaving": "पैक में सहेजा जा रहा है…",
+    "createdToast": "ध्वनि वाला स्टिकर बन गया ({stickerSize} · ध्वनि {soundSize})।"
   }
 };
