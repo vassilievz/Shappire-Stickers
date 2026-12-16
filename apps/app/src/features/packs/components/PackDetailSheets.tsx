@@ -6,7 +6,7 @@ import {
   INSTAGRAM_LABEL,
   INSTAGRAM_PROFILE_URL,
 } from '@/config/attribution';
-import type { StickerPack, StickerRecord } from '@/domain/stickerPack';
+import { inferPackKind, type StickerPack, type StickerRecord } from '@/domain/stickerPack';
 import { openExternalLink } from '@/services/native/externalLinks';
 import { readStickerSoundDataUrl } from '@/services/packs/packService';
 import { formatBytes } from '@/shared/utils/format';
@@ -26,6 +26,8 @@ export function PackDetailStickerSheet({
   onClose,
   onUseAsTray,
   onEditMeta,
+  onReplaceSound,
+  onRemoveSound,
   onShare,
   onMoveLeft,
   onMoveRight,
@@ -38,6 +40,8 @@ export function PackDetailStickerSheet({
   onClose: () => void;
   onUseAsTray: (sticker: StickerRecord) => void;
   onEditMeta: (sticker: StickerRecord) => void;
+  onReplaceSound?: (sticker: StickerRecord) => void;
+  onRemoveSound?: (sticker: StickerRecord) => void;
   onShare: (sticker: StickerRecord) => void;
   onMoveLeft: (sticker: StickerRecord) => void;
   onMoveRight: (sticker: StickerRecord) => void;
@@ -144,6 +148,22 @@ export function PackDetailStickerSheet({
           <ul className="flex flex-col gap-1">
             <SheetActionRow label={t('packDetail.useAsTray')} onClick={() => onUseAsTray(sticker)} />
             <SheetActionRow label={t('packDetail.editInfo')} onClick={() => onEditMeta(sticker)} />
+            {inferPackKind(pack) === 'sound' && onReplaceSound ? (
+              <SheetActionRow
+                label={
+                  sticker.soundFileName
+                    ? t('packDetail.replaceSound')
+                    : t('packDetail.addSound')
+                }
+                onClick={() => onReplaceSound(sticker)}
+              />
+            ) : null}
+            {sticker.soundFileName && onRemoveSound ? (
+              <SheetActionRow
+                label={t('packDetail.removeSound')}
+                onClick={() => onRemoveSound(sticker)}
+              />
+            ) : null}
             <SheetActionRow label={t('packDetail.shareSticker')} onClick={() => onShare(sticker)} />
             <SheetActionRow label={t('packDetail.moveLeft')} onClick={() => onMoveLeft(sticker)} />
             <SheetActionRow label={t('packDetail.moveRight')} onClick={() => onMoveRight(sticker)} />

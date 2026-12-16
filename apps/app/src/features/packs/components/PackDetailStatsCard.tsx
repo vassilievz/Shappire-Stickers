@@ -1,10 +1,11 @@
-import { Package } from 'lucide-react';
+import { Package, Volume2 } from 'lucide-react';
 import { Badge } from '@/shared/components/primitives';
 import { WHATSAPP_LIMITS } from '@/config/whatsapp';
-import type { StickerPack } from '@/domain/stickerPack';
+import { inferPackKind, type StickerPack } from '@/domain/stickerPack';
 import type { ValidationResult } from '@/domain/validation/whatsappRules';
 import { useTranslation } from '@/i18n';
 import { StickerPreview } from '../StickerPreview';
+import { PackKindBadge } from '../create/PackKindBadge';
 
 export function PackDetailStatsCard({
   pack,
@@ -20,6 +21,7 @@ export function PackDetailStatsCard({
   const max = WHATSAPP_LIMITS.MAX_STICKERS_PER_PACK;
   const count = pack.stickers.length;
   const progress = Math.min(100, Math.round((count / min) * 100));
+  const packKind = inferPackKind(pack);
 
   return (
     <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
@@ -41,9 +43,7 @@ export function PackDetailStatsCard({
             <Badge tone={packReady ? 'success' : 'neutral'}>
               {packReady ? t('packDetail.readyToSend') : t('packDetail.pending')}
             </Badge>
-            {pack.stickerType === 'animated' ? (
-              <Badge tone="neutral">{t('packDetail.animatedBadge')}</Badge>
-            ) : null}
+            <PackKindBadge kind={packKind} stickerType={pack.stickerType} showSubtype />
             <Badge tone="neutral">v{pack.imageDataVersion}</Badge>
           </div>
           <p className="mt-2 text-[22px] font-bold tabular-nums leading-none tracking-[-0.02em] text-ink">
@@ -52,6 +52,13 @@ export function PackDetailStatsCard({
           </p>
         </div>
       </div>
+
+      {packKind === 'sound' ? (
+        <p className="flex items-center gap-2 rounded-[14px] border border-line bg-surface-2/70 px-3 py-2 text-[11.5px] leading-snug text-ink-soft">
+          <Volume2 className="size-3.5 shrink-0 text-ink" aria-hidden />
+          {t('sound.requirementsHint')}
+        </p>
+      ) : null}
 
       <div className="flex flex-col gap-2">
         <div className="h-2 w-full overflow-hidden rounded-full bg-surface-3">

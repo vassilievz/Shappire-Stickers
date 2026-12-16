@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Info } from 'lucide-react';
 import { Button, EmptyState } from '@/shared/components/primitives';
 import { WHATSAPP_LIMITS } from '@/config/whatsapp';
-import type { StickerRecord } from '@/domain/stickerPack';
+import { inferPackKind, type StickerRecord } from '@/domain/stickerPack';
 import {
   validateMetadataText,
   validateStickerPack,
@@ -13,10 +13,13 @@ import { useTranslation } from '@/i18n';
 import {
   addExistingImageToPack,
   removeStickerFromPack,
+  removeStickerSound,
   reorderStickers,
   setTrayFromSticker,
   updateStickerMeta,
+  updateStickerSound,
 } from '@/services/packs/packService';
+import { extractOpusFromMediaFile } from '@/services/audio/opusEncoder';
 import {
   addPackToWhatsApp,
   openWhatsAppStorePage,
@@ -31,7 +34,6 @@ import { hapticNotification } from '@/services/native/haptics';
 import { friendlyMessage } from '@/shared/errors';
 import { useLibraryStore } from '@/state/libraryStore';
 import { showToast } from '@/state/toastStore';
-import { useEditorStore } from '@/features/editor/store/editorStore';
 import { useSettingsStore } from '@/state/settingsStore';
 import { PackDetailAddSheet, PackDetailStickerSheet } from './components/PackDetailSheets';
 import {
@@ -64,6 +66,8 @@ export function PackDetailPage() {
   const [metaEditor, setMetaEditor] = useState<{ sticker: StickerRecord } | null>(null);
   const [metaValue, setMetaValue] = useState({ emojis: '' });
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const soundInputRef = useRef<HTMLInputElement | null>(null);
+  const [soundTargetSticker, setSoundTargetSticker] = useState<StickerRecord | null>(null);
   const rulesValidation: ValidationResult | null = useMemo(
     () => (pack ? validateStickerPack(pack) : null),
     [pack],
@@ -317,6 +321,49 @@ export function PackDetailPage() {
     }
   };
 
+  const handleRequestReplaceSound = (sticker: StickerRecord) => {
+    setSoundTargetSticker(sticker);
+    setSheet('none');
+    soundInputRef.current?.click();
+  };
+
+  const handleSoundFilePicked = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !soundTargetSticker) return;
+    setBusy(true);
+    try {
+      const opus = await extractOpusFromMediaFile(file);
+      await updateStickerSound(pack.id, soundTargetSticker.id, {
+        base64: opus.base64,
+        durationMs: opus.durationMs,
+        extension: '.opus',
+      });
+      await refresh();
+      void hapticNotification('success');
+      showToast(t('packDetail.soundUpdated'), 'success');
+    } catch (error) {
+      showToast(friendlyMessage(error), 'error');
+    } finally {
+      setBusy(false);
+      setSoundTargetSticker(null);
+    }
+  };
+
+  const handleRemoveSound = async (sticker: StickerRecord) => {
+    setBusy(true);
+    try {
+      await removeStickerSound(pack.id, sticker.id);
+      await refresh();
+      setSheet('none');
+      showToast(t('packDetail.soundRemoved'), 'success');
+    } catch (error) {
+      showToast(friendlyMessage(error), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const whatsappInstalled =
     capabilities === null
       ? false
@@ -325,6 +372,14 @@ export function PackDetailPage() {
 
   return (
     <div className="flex flex-col gap-6 pb-6 animate-fade-in">
+      <input
+        ref={soundInputRef}
+        type="file"
+        accept="audio/*,video/*"
+        className="hidden"
+        onChange={(e) => void handleSoundFilePicked(e)}
+      />
+
       <PackDetailRenameDialog
         open={renaming}
         busy={busy}
@@ -358,6 +413,8 @@ export function PackDetailPage() {
         onClose={() => setSheet('none')}
         onUseAsTray={(sticker) => void handleUseAsTray(sticker)}
         onEditMeta={(sticker) => openMetaEditor(sticker)}
+        onReplaceSound={handleRequestReplaceSound}
+        onRemoveSound={(sticker) => void handleRemoveSound(sticker)}
         onShare={(sticker) => void handleShareSticker(sticker)}
         onMoveLeft={(sticker) => void handleMove(sticker, -1)}
         onMoveRight={(sticker) => void handleMove(sticker, 1)}
@@ -372,10 +429,9 @@ export function PackDetailPage() {
         busy={busy}
         onClose={() => setSheet('none')}
         onCreateInEditor={() => {
-          useEditorStore.getState().openNewProject();
-          useEditorStore.getState().setPackId(pack.id);
+          const kind = inferPackKind(pack);
           setSheet('none');
-          void navigate(`/editor?pack=${pack.id}`);
+          void navigate(`/criar?packId=${pack.id}${kind === 'sound' ? '&mode=sound' : ''}`);
         }}
         onImportImage={() => void handleImportImage()}
         onBatchImport={() => void handleBatchImport()}

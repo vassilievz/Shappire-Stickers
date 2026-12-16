@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { NewPackDialog } from './NewPackDialog';
+import { PackKindBadge } from './create/PackKindBadge';
 import { Badge, Button, EmptyState } from '@/shared/components/primitives';
 import { BottomSheet, ConfirmDialog } from '@/shared/components/overlays';
 import { formatRelative } from '@/shared/utils/format';
@@ -301,13 +302,11 @@ export function PacksPage() {
                     ) : (
                       <Package className="size-7 text-ink-muted" aria-hidden />
                     )}
-                    <span className="absolute left-2 top-2 flex gap-1">
+                    <span className="absolute left-2 top-2 flex flex-wrap gap-1">
                       <Badge tone={ready ? 'success' : 'neutral'}>
                         {ready ? t('packs.ready') : `${count}/${minStickers}`}
                       </Badge>
-                      {pack.stickerType === 'animated' ? (
-                        <Badge tone="neutral">{t('packs.gifBadge')}</Badge>
-                      ) : null}
+                      <PackKindBadge kind={pack.kind} stickerType={pack.stickerType} />
                     </span>
                   </span>
 
