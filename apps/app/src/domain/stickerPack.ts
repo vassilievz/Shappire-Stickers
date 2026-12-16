@@ -1,38 +1,39 @@
 import { STICKER_FILE_EXTENSION, STICKER_SOUND_EXTENSION, WHATSAPP_LIMITS } from '@/config/whatsapp';
+import {
+  inferPackKind,
+  migrateLegacyPack,
+  resolveKindAndTypeForCreation,
+  checkStickerCompatibility,
+  type CreateStickerPackInput,
+  type PackKind,
+  type PackLinks,
+  type StickerPack,
+  type StickerPackSummary,
+  type StickerRecord,
+  type StickerType,
+  type TrayImageRecord,
+} from '@/domain/packs';
 import type { AppErrorCode } from '@/shared/errors';
 import { nowIso } from '@/shared/utils/format';
 import { hashObject } from '@/shared/utils/hash';
 import { createId, createPackIdentifier } from '@/shared/utils/id';
 
-
-export type StickerType = 'static' | 'animated';
-
-
-export interface StickerRecord {
-  id: string;
-  
-  fileName: string;
-  width: number;
-  height: number;
-  sizeBytes: number;
-  emojis: string[];
-  accessibilityText: string;
-  createdAt: string;
-  
-  projectId: string | null;
-  
-  hasDrawing: boolean;
-  
-  isAnimated?: boolean;
-  
-  durationMs?: number;
-
-  soundFileName?: string;
-
-  soundSizeBytes?: number;
-
-  soundDurationMs?: number;
-}
+export {
+  inferPackKind,
+  migrateLegacyPack,
+  resolveKindAndTypeForCreation,
+  checkStickerCompatibility,
+};
+export type {
+  CreateStickerPackInput,
+  PackKind,
+  PackLinks,
+  StickerPack,
+  StickerPackSummary,
+  StickerRecord,
+  StickerType,
+  TrayImageRecord,
+};
 
 
 export const STICKER_AUTHOR = 'IG・@vassilievz';
@@ -52,55 +53,6 @@ export function sanitizeAccessibilityText(text?: string | null): string {
     .trim();
 }
 
-export interface TrayImageRecord {
-  fileName: string;
-  sizeBytes: number;
-  width: number;
-  height: number;
-}
-
-export interface PackLinks {
-  playStore: string;
-  appStore: string;
-  publisherEmail: string;
-  publisherWebsite: string;
-  privacyPolicy: string;
-  licenseAgreement: string;
-}
-
-export interface StickerPack {
-  
-  id: string;
-  name: string;
-  publisher: string;
-  stickerType: StickerType;
-  stickers: StickerRecord[];
-  trayImage: TrayImageRecord | null;
-  
-  imageDataVersion: number;
-  
-  contentHash: string;
-  avoidCache: boolean;
-  links: PackLinks;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface StickerPackSummary {
-  id: string;
-  name: string;
-  publisher: string;
-  stickerCount: number;
-  trayFileName: string | null;
-  updatedAt: string;
-  imageDataVersion: number;
-}
-
-export interface CreateStickerPackInput {
-  name: string;
-  stickerType?: StickerType;
-}
-
 export function defaultPackLinks(): PackLinks {
   return {
     playStore: '',
@@ -114,11 +66,13 @@ export function defaultPackLinks(): PackLinks {
 
 export function createStickerPack(input: CreateStickerPackInput): StickerPack {
   const timestamp = nowIso();
+  const { kind, stickerType } = resolveKindAndTypeForCreation(input);
   const pack: StickerPack = {
     id: createPackIdentifier(),
     name: input.name.trim(),
     publisher: STICKER_AUTHOR,
-    stickerType: input.stickerType ?? 'static',
+    kind,
+    stickerType,
     stickers: [],
     trayImage: null,
     imageDataVersion: 1,
@@ -137,6 +91,7 @@ export function computePackContentHash(pack: StickerPack): string {
     id: pack.id,
     name: pack.name,
     publisher: pack.publisher,
+    kind: inferPackKind(pack),
     stickerType: pack.stickerType,
     tray: pack.trayImage ? { file: pack.trayImage.fileName, size: pack.trayImage.sizeBytes } : null,
     avoidCache: pack.avoidCache,
@@ -167,6 +122,8 @@ export function packToSummary(pack: StickerPack): StickerPackSummary {
     id: pack.id,
     name: pack.name,
     publisher: pack.publisher,
+    kind: inferPackKind(pack),
+    stickerType: pack.stickerType,
     stickerCount: pack.stickers.length,
     trayFileName: pack.trayImage?.fileName ?? null,
     updatedAt: pack.updatedAt,

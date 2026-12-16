@@ -6,7 +6,7 @@ import {
 import { t } from '@/i18n';
 import { AppError } from '@/shared/errors';
 import type { AppErrorCode } from '@/shared/errors';
-import type { StickerPack, StickerRecord, TrayImageRecord } from '@/domain/stickerPack';
+import { inferPackKind, type StickerPack, type StickerRecord, type TrayImageRecord } from '@/domain/stickerPack';
 
 
 export type ValidationLevel = 'error' | 'warning';
@@ -226,6 +226,8 @@ export function validateAccessibilityText(text: string): ValidationIssue[] {
 export interface ValidatePackOptions {
   
   files?: ReadonlyMap<string, StickerFileInfo>;
+
+  soundFiles?: ReadonlyMap<string, { fileName: string; sizeBytes: number }>;
   
   trayFileExists?: boolean;
 }
@@ -348,6 +350,8 @@ export function validateStickerPack(
 
   const hasAnimatedStickers = pack.stickers.some((s) => Boolean(s.isAnimated));
   const hasStaticStickers = pack.stickers.some((s) => !s.isAnimated);
+  const packKind = inferPackKind(pack);
+  const hasSoundStickers = pack.stickers.some((s) => Boolean(s.soundFileName?.trim()));
 
   if (hasAnimatedStickers && hasStaticStickers) {
     issues.push(
@@ -363,10 +367,40 @@ export function validateStickerPack(
     );
   }
 
+  if (packKind !== 'sound' && hasSoundStickers) {
+    issues.push(
+      errorIssue(
+        'PACK_SOUND_NOT_ALLOWED',
+        'Este pacote não é do tipo Com som e contém figurinhas com áudio.',
+        'sound',
+      ),
+    );
+  }
+
   for (const sticker of pack.stickers) {
     issues.push(
       ...validateStickerRecord(sticker, options.files?.get(sticker.fileName), { isAnimatedPack }),
     );
+    if (sticker.soundFileName && options.soundFiles) {
+      const soundDisk = options.soundFiles.get(sticker.soundFileName);
+      if (!soundDisk) {
+        issues.push(
+          errorIssue(
+            'SOUND_FILE_MISSING',
+            `Arquivo de som ausente: ${sticker.soundFileName}.`,
+            'sound',
+          ),
+        );
+      } else if (soundDisk.sizeBytes > WHATSAPP_LIMITS.STICKER_SOUND_MAX_BYTES) {
+        issues.push(
+          errorIssue(
+            'SOUND_TOO_LARGE',
+            `${sticker.soundFileName} excede o limite de ${Math.round(WHATSAPP_LIMITS.STICKER_SOUND_MAX_BYTES / 1024)} KB.`,
+            'sound',
+          ),
+        );
+      }
+    }
   }
 
   issues.push(...validateTrayImageFile(pack.trayImage));

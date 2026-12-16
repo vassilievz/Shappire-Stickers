@@ -3,6 +3,7 @@ import {
   encodeMono48kToOpus,
   normalizeMonoPcm,
   uint8ArrayToBase64,
+  verifyOggOpusIntegrity,
 } from './opusEncoder';
 import { validateStickerSound } from '@/domain/validation/whatsappRules';
 import { toWhatsAppStickerEntry } from '@/services/whatsapp/contentsFile';
@@ -31,9 +32,19 @@ describe('opusEncoder & sticker sound rules', () => {
     const bytes = await encodeMono48kToOpus(pcm, 32);
     expect(bytes.byteLength).toBeGreaterThan(100);
     expect(bytes.byteLength).toBeLessThan(100 * 1024);
-    // OggS magic header
+    // OggS magic header + integridade Ogg/Opus (OpusHead, OpusTags, granule positions monotônicos, EOS)
     expect(String.fromCharCode(bytes[0]!, bytes[1]!, bytes[2]!, bytes[3]!)).toBe('OggS');
     expect(uint8ArrayToBase64(bytes.subarray(0, 4))).toBe(btoa('OggS'));
+    const integrity = verifyOggOpusIntegrity(bytes);
+    expect(integrity.valid).toBe(true);
+    expect(integrity.hasOpusHead).toBe(true);
+    expect(integrity.hasOpusTags).toBe(true);
+    expect(integrity.hasEos).toBe(true);
+    expect(integrity.maxGranulePosition).toBeGreaterThan(0n);
+
+    // Rejeita buffer truncado/inválido
+    const corrupted = verifyOggOpusIntegrity(new Uint8Array([0x00, 0x01, 0x02, 0x03]));
+    expect(corrupted.valid).toBe(false);
   });
 
   it('derives matching .opus filename and emits sound_file in contents.json entry', () => {

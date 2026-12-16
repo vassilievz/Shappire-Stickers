@@ -1,6 +1,10 @@
 import { SCHEMA_VERSION } from '@/config/storage';
-import type { StickerPack } from '@/domain/stickerPack';
-import { STICKER_AUTHOR, defaultPackLinks } from '@/domain/stickerPack';
+import {
+  STICKER_AUTHOR,
+  defaultPackLinks,
+  migrateLegacyPack,
+  type StickerPack,
+} from '@/domain/stickerPack';
 import { createLogger } from '@/services/logging/logger';
 import { getFileSystemGateway } from './gateway';
 import { readJson, writeJson } from './jsonStore';
@@ -36,21 +40,13 @@ function isStickerPack(value: unknown): value is StickerPack {
 
 function sanitizePack(pack: StickerPack): StickerPack {
   const stickers = Array.isArray(pack.stickers) ? pack.stickers : [];
-  let stickerType = pack.stickerType ?? 'static';
-  if (stickers.length > 0) {
-    if (stickers.every((s) => !s.isAnimated)) {
-      stickerType = 'static';
-    } else if (stickers.every((s) => Boolean(s.isAnimated))) {
-      stickerType = 'animated';
-    }
-  }
+  const migrated = migrateLegacyPack({ ...pack, stickers });
 
   return {
-    ...pack,
+    ...migrated,
     publisher: STICKER_AUTHOR,
     stickers,
     trayImage: pack.trayImage ?? null,
-    stickerType,
     avoidCache: pack.avoidCache ?? true,
     contentHash: pack.contentHash ?? '',
     links: { ...defaultPackLinks(), ...(pack.links ?? {}) },

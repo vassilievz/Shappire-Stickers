@@ -103,6 +103,24 @@ export async function readPackFilesInfo(pack: StickerPack): Promise<Map<string, 
   return result;
 }
 
+export async function readPackSoundFilesInfo(
+  pack: StickerPack,
+): Promise<Map<string, { fileName: string; sizeBytes: number }>> {
+  const gateway = getFileSystemGateway();
+  const result = new Map<string, { fileName: string; sizeBytes: number }>();
+  for (const sticker of pack.stickers) {
+    if (!sticker.soundFileName) continue;
+    const stat = await gateway.stat(packStickerPath(pack.id, sticker.soundFileName));
+    if (stat && stat.type === 'file') {
+      result.set(sticker.soundFileName, {
+        fileName: sticker.soundFileName,
+        sizeBytes: stat.sizeBytes,
+      });
+    }
+  }
+  return result;
+}
+
 export async function trayFileExists(pack: StickerPack): Promise<boolean> {
   if (!pack.trayImage) return false;
   return getFileSystemGateway().exists(packTrayPath(pack.id, pack.trayImage.fileName));

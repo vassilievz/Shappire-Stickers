@@ -28,11 +28,13 @@ function sticker(overrides: Partial<StickerRecord> = {}): StickerRecord {
 }
 
 function pack(overrides: Partial<StickerPack> = {}): StickerPack {
+  const stickerType = overrides.stickerType ?? 'static';
   return {
     id: 'shappire_abc12345',
     name: 'Memes',
     publisher: 'Autor',
-    stickerType: 'static',
+    kind: overrides.kind ?? stickerType,
+    stickerType,
     stickers: [sticker(), sticker({ id: 'stk_2', fileName: 'sticker_02.webp' }), sticker({ id: 'stk_3', fileName: 'sticker_03.webp' })],
     trayImage: { fileName: 'tray.png', sizeBytes: 5 * 1024, width: 96, height: 96 },
     imageDataVersion: 1,

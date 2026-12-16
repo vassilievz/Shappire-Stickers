@@ -64,6 +64,214 @@ function concatUint8Arrays(parts: readonly Uint8Array[]): Uint8Array {
   return out;
 }
 
+export interface OggOpusIntegrityResult {
+  valid: boolean;
+  pageCount: number;
+  hasOpusHead: boolean;
+  hasOpusTags: boolean;
+  hasEos: boolean;
+  maxGranulePosition: bigint;
+  error?: string;
+}
+
+/**
+ * Percorre todas as páginas Ogg do buffer gerado e verifica:
+ * - assinatura `OggS` em cada página;
+ * - cabeçalhos `OpusHead` e `OpusTags`;
+ * - granule positions monotonicamente crescentes (sem regressões ou lacunas inválidas);
+ * - flag EOS (End of Stream) na página final.
+ */
+export function verifyOggOpusIntegrity(bytes: Uint8Array): OggOpusIntegrityResult {
+  let offset = 0;
+  let pageCount = 0;
+  let hasOpusHead = false;
+  let hasOpusTags = false;
+  let hasEos = false;
+  let prevGranule = -1n;
+  let maxGranule = 0n;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  while (offset < bytes.byteLength) {
+    if (offset + 27 > bytes.byteLength) {
+      return {
+        valid: false,
+        pageCount,
+        hasOpusHead,
+        hasOpusTags,
+        hasEos,
+        maxGranulePosition: maxGranule,
+        error: 'Página Ogg truncada.',
+      };
+    }
+    if (
+      bytes[offset] !== 0x4f ||
+      bytes[offset + 1] !== 0x67 ||
+      bytes[offset + 2] !== 0x67 ||
+      bytes[offset + 3] !== 0x53
+    ) {
+      return {
+        valid: false,
+        pageCount,
+        hasOpusHead,
+        hasOpusTags,
+        hasEos,
+        maxGranulePosition: maxGranule,
+        error: `Cabeçalho OggS ausente no offset ${offset}.`,
+      };
+    }
+
+    const headerType = bytes[offset + 5] ?? 0;
+    const granule = view.getBigInt64(offset + 6, true);
+    const segmentCount = bytes[offset + 26] ?? 0;
+    const headerEnd = offset + 27 + segmentCount;
+    if (headerEnd > bytes.byteLength) {
+      return {
+        valid: false,
+        pageCount,
+        hasOpusHead,
+        hasOpusTags,
+        hasEos,
+        maxGranulePosition: maxGranule,
+        error: 'Tabela de segmentos Ogg truncada.',
+      };
+    }
+
+    let bodyLength = 0;
+    for (let i = 0; i < segmentCount; i += 1) {
+      bodyLength += bytes[offset + 27 + i] ?? 0;
+    }
+    const pageEnd = headerEnd + bodyLength;
+    if (pageEnd > bytes.byteLength) {
+      return {
+        valid: false,
+        pageCount,
+        hasOpusHead,
+        hasOpusTags,
+        hasEos,
+        maxGranulePosition: maxGranule,
+        error: 'Corpo da página Ogg truncado.',
+      };
+    }
+
+    if (bodyLength >= 8) {
+      const magic = String.fromCharCode(
+        bytes[headerEnd]!,
+        bytes[headerEnd + 1]!,
+        bytes[headerEnd + 2]!,
+        bytes[headerEnd + 3]!,
+        bytes[headerEnd + 4]!,
+        bytes[headerEnd + 5]!,
+        bytes[headerEnd + 6]!,
+        bytes[headerEnd + 7]!,
+      );
+      if (magic === 'OpusHead') hasOpusHead = true;
+      if (magic === 'OpusTags') hasOpusTags = true;
+    }
+
+    if (granule !== -1n) {
+      if (granule < 0n) {
+        return {
+          valid: false,
+          pageCount,
+          hasOpusHead,
+          hasOpusTags,
+          hasEos,
+          maxGranulePosition: maxGranule,
+          error: 'Granule position negativo detectado no stream Ogg.',
+        };
+      }
+      if (prevGranule >= 0n && granule < prevGranule) {
+        return {
+          valid: false,
+          pageCount,
+          hasOpusHead,
+          hasOpusTags,
+          hasEos,
+          maxGranulePosition: maxGranule,
+          error: 'Granule position fora de ordem no stream Ogg.',
+        };
+      }
+      prevGranule = granule;
+      if (granule > maxGranule) maxGranule = granule;
+    }
+
+    if ((headerType & 0x04) !== 0) {
+      hasEos = true;
+    }
+
+    pageCount += 1;
+    offset = pageEnd;
+  }
+
+  const valid = pageCount >= 3 && hasOpusHead && hasOpusTags && hasEos && maxGranule > 0n;
+  return {
+    valid,
+    pageCount,
+    hasOpusHead,
+    hasOpusTags,
+    hasEos,
+    maxGranulePosition: maxGranule,
+    ...(valid ? {} : { error: 'Stream Ogg/Opus incompleto (cabeçalhos ou EOS ausentes).' }),
+  };
+}
+
+/**
+ * Extrai picos normalizados (0..1) da forma de onda de um arquivo de vídeo ou áudio
+ * para desenhar na timeline visual sem travar a UI.
+ */
+export async function extractWaveformPeaks(
+  file: Blob,
+  barCount = 96,
+): Promise<{ peaks: number[]; durationSec: number; hasAudio: boolean }> {
+  try {
+    const decoded = await decodeMediaAudio(file);
+    if (!Number.isFinite(decoded.duration) || decoded.duration <= 0 || decoded.length === 0) {
+      return { peaks: [], durationSec: 0, hasAudio: false };
+    }
+    const channelCount = decoded.numberOfChannels;
+    const channels: Float32Array[] = [];
+    for (let c = 0; c < channelCount; c += 1) {
+      channels.push(decoded.getChannelData(c));
+    }
+    const bars = Math.max(8, Math.min(256, barCount));
+    const samplesPerBar = Math.max(1, Math.floor(decoded.length / bars));
+    const rawPeaks: number[] = [];
+    let globalMax = 0;
+
+    for (let b = 0; b < bars; b += 1) {
+      const start = b * samplesPerBar;
+      const end = Math.min(decoded.length, start + samplesPerBar);
+      const stride = Math.max(1, Math.floor((end - start) / 64));
+      let peak = 0;
+      for (let i = start; i < end; i += stride) {
+        let sum = 0;
+        for (let c = 0; c < channelCount; c += 1) {
+          sum += Math.abs(channels[c]![i] ?? 0);
+        }
+        const avg = sum / channelCount;
+        if (avg > peak) peak = avg;
+      }
+      rawPeaks.push(peak);
+      if (peak > globalMax) globalMax = peak;
+    }
+
+    const scale = globalMax > 1e-4 ? 1 / globalMax : 0;
+    return {
+      peaks: rawPeaks.map((p) => Number(Math.min(1, p * scale).toFixed(3))),
+      durationSec: decoded.duration,
+      hasAudio: true,
+    };
+  } catch {
+    return { peaks: [], durationSec: 0, hasAudio: false };
+  }
+}
+
+export function estimateOpusSizeBytes(durationSec: number, bitrateKbps = 32): number {
+  const safeDuration = Math.max(0, Math.min(10, durationSec));
+  // Overhead Ogg/Opus (~1.2 KB) + bitrate * duration / 8
+  return Math.round(1200 + (safeDuration * bitrateKbps * 1000) / 8);
+}
+
 function isOggContainer(bytes: Uint8Array): boolean {
   return (
     bytes.length >= 4 &&
@@ -179,8 +387,12 @@ export async function extractOpusFromMediaFile(
     const encoded = await encodeMono48kToOpus(monoSamples, bitrateKbps);
     lastBytes = encoded;
     if (encoded.byteLength <= WHATSAPP_LIMITS.STICKER_SOUND_MAX_BYTES) {
-      if (!isOggContainer(encoded)) {
-        throw new AppError('AUDIO_ENCODE_FAILED', 'Falha ao gerar container Ogg/Opus válido.');
+      const integrity = verifyOggOpusIntegrity(encoded);
+      if (!isOggContainer(encoded) || !integrity.valid) {
+        throw new AppError(
+          'AUDIO_ENCODE_FAILED',
+          integrity.error ?? 'Falha ao gerar container Ogg/Opus válido.',
+        );
       }
       return {
         bytes: encoded,

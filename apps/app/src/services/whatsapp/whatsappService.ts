@@ -6,6 +6,7 @@ import { createLogger } from '@/services/logging/logger';
 import { loadPacks } from '@/services/storage/packRepository';
 import {
   readPackFilesInfo,
+  readPackSoundFilesInfo,
   trayFileExists,
   writeWhatsAppContents,
 } from './stickerPackExporter';
@@ -74,8 +75,13 @@ export async function validatePackForWhatsApp(
   pack: StickerPack,
 ): Promise<{ rules: ValidationResult; native: Awaited<ReturnType<typeof StickerPackNative.validateStickerPack>> | null }> {
   const files = await readPackFilesInfo(pack);
+  const soundFiles = await readPackSoundFilesInfo(pack);
   const trayExists = await trayFileExists(pack);
-  const rules = validateStickerPack(pack, { files, trayFileExists: trayExists });
+  const rules = validateStickerPack(pack, {
+    files,
+    soundFiles,
+    trayFileExists: trayExists,
+  });
 
   const capabilities = await getWhatsAppCapabilities();
   if (!capabilities.nativeAvailable) {
@@ -107,8 +113,12 @@ export async function addPackToWhatsApp(pack: StickerPack): Promise<AddToWhatsAp
     );
   }
 
-  await syncWhatsAppContents();
-  await StickerPackNative.refreshStickerPacks();
+  const validation = await validatePackForWhatsApp(pack);
+  const firstError =
+    validation.rules.errors[0]?.message ?? validation.native?.errors[0]?.message ?? null;
+  if (firstError) {
+    throw new AppError('PACK_INVALID', firstError);
+  }
 
   try {
     const result = await StickerPackNative.addStickerPackToWhatsApp({

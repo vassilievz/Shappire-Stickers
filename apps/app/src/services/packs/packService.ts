@@ -1,9 +1,10 @@
 import { TRAY_FILE_NAME, WHATSAPP_LIMITS } from '@/config/whatsapp';
 import {
   canCreateAnotherPack,
+  checkStickerCompatibility,
   createStickerPack,
+  inferPackKind,
   nextStickerFileName,
-  packCapacity,
   stickerSoundFileNameForSticker,
   updateStickerPack,
   type CreateStickerPackInput,
@@ -66,9 +67,22 @@ export async function createPack(
       `Limite de ${WHATSAPP_LIMITS.MAX_PACKS_PER_APP} pacotes por aplicativo atingido.`,
     );
   }
-  const pack = createStickerPack(input);
+  let pack = createStickerPack(input);
   if (pack.name === '') {
     throw new AppError('INVALID_INPUT', 'Informe o nome do pacote.');
+  }
+  if (input.trayDataUrl) {
+    const decoded = await decodeImageFromDataUrl(input.trayDataUrl);
+    try {
+      const tray = await exportTrayIconFromCanvas(decoded.canvas);
+      const fileName = tray.format === 'image/png' ? TRAY_FILE_NAME : 'tray.webp';
+      await writeTrayFile(pack.id, fileName, tray.base64);
+      pack = updateStickerPack(pack, {
+        trayImage: { fileName, sizeBytes: tray.sizeBytes, width: tray.width, height: tray.height },
+      });
+    } finally {
+      disposeCanvas(decoded.canvas);
+    }
   }
   const next = [...packs, pack];
   await persistPack(next);
@@ -148,26 +162,16 @@ export async function addStickerToPack(
   const pack = packs[index];
   if (!pack) throw new AppError('NOT_FOUND', 'Pacote não encontrado.');
 
-  const capacity = packCapacity(pack);
-  if (!capacity.allowed) {
-    throw new AppError(capacity.code ?? 'PACK_TOO_MANY_STICKERS', capacity.reason ?? 'Pacote cheio.');
-  }
-
   const isAnimated = input.isAnimated ?? false;
-
-  if (pack.stickers.length > 0) {
-    if (pack.stickerType === 'static' && isAnimated) {
-      throw new AppError(
-        'PACK_MIXED_TYPES',
-        'Pacotes estáticos só aceitam imagens estáticas. Para figurinhas animadas (GIF), crie um novo pacote do tipo Animado.',
-      );
-    }
-    if (pack.stickerType === 'animated' && !isAnimated) {
-      throw new AppError(
-        'PACK_MIXED_TYPES',
-        'Pacotes animados só aceitam figurinhas animadas (GIF). Para figurinhas estáticas, crie um novo pacote do tipo Estático.',
-      );
-    }
+  const compatibility = checkStickerCompatibility(pack, {
+    isAnimated,
+    hasSound: Boolean(input.sound),
+  });
+  if (!compatibility.compatible) {
+    throw new AppError(
+      compatibility.code ?? 'PACK_TYPE_MISMATCH',
+      compatibility.reason ?? 'Esta figurinha não é compatível com o tipo deste pacote.',
+    );
   }
 
   const fileName = nextStickerFileName(pack);
@@ -215,14 +219,10 @@ export async function addStickerToPack(
   const tray =
     pack.trayImage ?? (await buildTrayFromStickerFile(pack.id, sticker));
 
-  const targetStickerType = pack.stickers.length === 0
-    ? (isAnimated ? 'animated' : 'static')
-    : pack.stickerType;
-
+  // O tipo (kind e stickerType) definido na criação do pacote é imutável.
   const updated = updateStickerPack(pack, {
     stickers: [...pack.stickers, sticker],
     trayImage: tray,
-    stickerType: targetStickerType,
   });
   const next = packs.map((item, i) => (i === index ? updated : item));
   await persistPack(next);
@@ -285,19 +285,10 @@ export async function removeStickerFromPack(packId: string, stickerId: string): 
       ? await removeTrayAndFile(packId, keepTray.fileName)
       : keepTray;
 
-  const nextStickerType =
-    remaining.length === 0
-      ? pack.stickerType
-      : remaining.every((s) => !s.isAnimated)
-        ? 'static'
-        : remaining.every((s) => Boolean(s.isAnimated))
-          ? 'animated'
-          : pack.stickerType;
-
+  // O tipo (kind e stickerType) do pacote nunca é sobrescrito ao remover figurinhas.
   const updated = updateStickerPack(pack, {
     stickers: remaining,
     trayImage: tray,
-    stickerType: nextStickerType,
   });
   const next = packs.map((item, i) => (i === index ? updated : item));
   await persistPack(next);
@@ -351,6 +342,75 @@ export async function updateStickerMeta(
   return updated;
 }
 
+
+export async function updateStickerSound(
+  packId: string,
+  stickerId: string,
+  sound: StickerSoundInput,
+): Promise<StickerPack> {
+  const packs = await loadPacks();
+  const index = packs.findIndex((pack) => pack.id === packId);
+  const pack = packs[index];
+  if (!pack) throw new AppError('NOT_FOUND', 'Pacote não encontrado.');
+  if (inferPackKind(pack) !== 'sound') {
+    throw new AppError(
+      'PACK_SOUND_NOT_ALLOWED',
+      'Este pacote não é do tipo Com som. Crie um pacote Com som para adicionar áudios.',
+    );
+  }
+  const target = pack.stickers.find((item) => item.id === stickerId);
+  if (!target) throw new AppError('NOT_FOUND', 'Figurinha não encontrada.');
+
+  const nextSoundFileName = stickerSoundFileNameForSticker(target.fileName, sound.extension);
+  if (target.soundFileName && target.soundFileName !== nextSoundFileName) {
+    await deleteStickerFile(packId, target.soundFileName);
+  }
+  const written = await writeStickerFile(packId, {
+    fileName: nextSoundFileName,
+    base64: sound.base64,
+  });
+
+  const stickers = pack.stickers.map((sticker) =>
+    sticker.id === stickerId
+      ? {
+          ...sticker,
+          soundFileName: nextSoundFileName,
+          soundSizeBytes: written.sizeBytes,
+          soundDurationMs: Math.round(sound.durationMs),
+        }
+      : sticker,
+  );
+  const updated = updateStickerPack(pack, { stickers });
+  const next = packs.map((item, i) => (i === index ? updated : item));
+  await persistPack(next);
+  return updated;
+}
+
+export async function removeStickerSound(packId: string, stickerId: string): Promise<StickerPack> {
+  const packs = await loadPacks();
+  const index = packs.findIndex((pack) => pack.id === packId);
+  const pack = packs[index];
+  if (!pack) throw new AppError('NOT_FOUND', 'Pacote não encontrado.');
+  const target = pack.stickers.find((item) => item.id === stickerId);
+  if (!target) throw new AppError('NOT_FOUND', 'Figurinha não encontrada.');
+
+  if (target.soundFileName) {
+    await deleteStickerFile(packId, target.soundFileName);
+  }
+
+  const stickers = pack.stickers.map((sticker) => {
+    if (sticker.id !== stickerId) return sticker;
+    const { soundFileName: _sf, soundSizeBytes: _ss, soundDurationMs: _sd, ...rest } = sticker;
+    void _sf;
+    void _ss;
+    void _sd;
+    return rest;
+  });
+  const updated = updateStickerPack(pack, { stickers });
+  const next = packs.map((item, i) => (i === index ? updated : item));
+  await persistPack(next);
+  return updated;
+}
 
 export async function readStickerDataUrl(packId: string, fileName: string): Promise<string> {
   const file = await getFileSystemGateway().readBinaryFile(packStickerPath(packId, fileName));
