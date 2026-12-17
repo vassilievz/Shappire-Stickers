@@ -1,5 +1,6 @@
 import { AppError } from '@/shared/errors';
 import { clamp } from '@/shared/utils/math';
+import { createSurface, disposeCanvas } from './canvas';
 
 export interface FrameInput {
   canvas: HTMLCanvasElement;
@@ -14,8 +15,184 @@ export interface AnimatedWebpResult {
   durationMs: number;
 }
 
+export interface DirtyRect {
+  /** Sempre par (exigência do chunk ANMF do WebP). */
+  x: number;
+  /** Sempre par (exigência do chunk ANMF do WebP). */
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface PreparedFrame {
+  canvas: HTMLCanvasElement;
+  ownedCanvas: boolean;
+  delayMs: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 const ENCODE_BATCH_SIZE = 12;
 const MIN_WHATSAPP_FRAME_DELAY_MS = 10;
+const DIRTY_RECT_AREA_RATIO_LIMIT = 0.72;
+const PIXEL_DIFF_THRESHOLD = 14;
+
+/**
+ * Calcula o menor retângulo alterado entre dois quadros RGBA (com coordenadas X/Y pares,
+ * exigência da especificação WebP ANMF).
+ * Retorna `null` se os quadros forem visualmente idênticos (permite mesclar `delayMs`).
+ */
+export function computeDirtyRect(
+  prev: Uint8ClampedArray,
+  curr: Uint8ClampedArray,
+  width: number,
+  height: number,
+  threshold = PIXEL_DIFF_THRESHOLD,
+): DirtyRect | null {
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOffset = y * width * 4;
+    for (let x = 0; x < width; x += 1) {
+      const idx = rowOffset + x * 4;
+      const dr = Math.abs((curr[idx] ?? 0) - (prev[idx] ?? 0));
+      const dg = Math.abs((curr[idx + 1] ?? 0) - (prev[idx + 1] ?? 0));
+      const db = Math.abs((curr[idx + 2] ?? 0) - (prev[idx + 2] ?? 0));
+      const da = Math.abs((curr[idx + 3] ?? 0) - (prev[idx + 3] ?? 0));
+
+      if (dr > threshold || dg > threshold || db > threshold || da > threshold) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) {
+    return null;
+  }
+
+  // Margem de 2px + alinhamento de X/Y para números pares (spec WebP ANMF)
+  const paddedMinX = Math.max(0, minX - 2) & ~1;
+  const paddedMinY = Math.max(0, minY - 2) & ~1;
+  const paddedMaxX = Math.min(width - 1, maxX + 2);
+  const paddedMaxY = Math.min(height - 1, maxY + 2);
+
+  return {
+    x: paddedMinX,
+    y: paddedMinY,
+    width: Math.max(2, paddedMaxX - paddedMinX + 1),
+    height: Math.max(2, paddedMaxY - paddedMinY + 1),
+  };
+}
+
+function readCanvasPixels(canvas: HTMLCanvasElement): Uint8ClampedArray | null {
+  try {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Aplica otimização inter-frame:
+ * - Quadro 0 sempre completo 512×512 (requisito do WhatsApp).
+ * - Quadros idênticos ao anterior são mesclados somando `delayMs` (0 bytes gastos).
+ * - Quadros com mudança localizada (< 72% da área) são recortados para o dirty rect exato.
+ */
+function prepareInterFrameDeltas(
+  frames: readonly FrameInput[],
+  width: number,
+  height: number,
+): PreparedFrame[] {
+  const prepared: PreparedFrame[] = [];
+  let prevPixels: Uint8ClampedArray | null = null;
+  const fullArea = width * height;
+
+  for (let i = 0; i < frames.length; i += 1) {
+    const frame = frames[i]!;
+    const pixels = readCanvasPixels(frame.canvas);
+
+    if (i === 0 || !pixels || !prevPixels) {
+      prepared.push({
+        canvas: frame.canvas,
+        ownedCanvas: false,
+        delayMs: frame.delayMs,
+        x: 0,
+        y: 0,
+        width,
+        height,
+      });
+      prevPixels = pixels;
+      continue;
+    }
+
+    const dirty = computeDirtyRect(prevPixels, pixels, width, height);
+    if (dirty === null) {
+      // Quadro visualmente idêntico: soma o tempo no quadro anterior sem gastar bytes!
+      const last = prepared[prepared.length - 1];
+      if (last) {
+        last.delayMs += frame.delayMs;
+      }
+      continue;
+    }
+
+    const dirtyArea = dirty.width * dirty.height;
+    if (dirtyArea < fullArea * DIRTY_RECT_AREA_RATIO_LIMIT) {
+      const { canvas: cropCanvas, ctx: cropCtx } = createSurface(dirty.width, dirty.height);
+      cropCtx.drawImage(
+        frame.canvas,
+        dirty.x,
+        dirty.y,
+        dirty.width,
+        dirty.height,
+        0,
+        0,
+        dirty.width,
+        dirty.height,
+      );
+      prepared.push({
+        canvas: cropCanvas,
+        ownedCanvas: true,
+        delayMs: frame.delayMs,
+        x: dirty.x,
+        y: dirty.y,
+        width: dirty.width,
+        height: dirty.height,
+      });
+    } else {
+      prepared.push({
+        canvas: frame.canvas,
+        ownedCanvas: false,
+        delayMs: frame.delayMs,
+        x: 0,
+        y: 0,
+        width,
+        height,
+      });
+    }
+
+    prevPixels = pixels;
+  }
+
+  return prepared;
+}
+
+function disposePreparedFrames(prepared: readonly PreparedFrame[]): void {
+  for (const item of prepared) {
+    if (item.ownedCanvas) {
+      disposeCanvas(item.canvas);
+    }
+  }
+}
 
 async function canvasToWebpBuffer(canvas: HTMLCanvasElement, quality = 0.5): Promise<Uint8Array> {
   const blob = await new Promise<Blob | null>((resolve) => {
@@ -127,30 +304,45 @@ export function downsampleFramesPreservingDuration<T extends { delayMs: number }
 
 function pickInitialQuality(frameCount: number, maxBytes: number, requested?: number): number {
   const budgetPerFrame = (maxBytes - 4096) / Math.max(1, frameCount);
-  let autoQuality = 0.24;
-  if (budgetPerFrame >= 18_000) autoQuality = 0.65;
-  else if (budgetPerFrame >= 11_000) autoQuality = 0.5;
-  else if (budgetPerFrame >= 7_000) autoQuality = 0.36;
-  else if (budgetPerFrame >= 4_500) autoQuality = 0.28;
+  let autoQuality = 0.28;
+  if (budgetPerFrame >= 18_000) autoQuality = 0.68;
+  else if (budgetPerFrame >= 11_000) autoQuality = 0.54;
+  else if (budgetPerFrame >= 7_000) autoQuality = 0.4;
+  else if (budgetPerFrame >= 4_500) autoQuality = 0.32;
   return requested !== undefined ? Math.min(requested, autoQuality) : autoQuality;
 }
 
 function buildQualityLadder(startQuality: number): number[] {
-  const steps = [startQuality, 0.42, 0.32, 0.24, 0.17, 0.12];
+  const steps = [startQuality, 0.44, 0.34, 0.25, 0.18, 0.12];
   const unique: number[] = [];
   for (const q of steps) {
     if (q <= startQuality + 0.001 && !unique.some((u) => Math.abs(u - q) < 0.02)) {
       unique.push(q);
     }
   }
-  return unique.length > 0 ? unique : [0.24, 0.14];
+  return unique.length > 0 ? unique : [0.26, 0.14];
 }
 
-async function encodeFramesInBatches(
-  frames: readonly FrameInput[],
+async function encodePreparedFramesInBatches(
+  frames: readonly PreparedFrame[],
   quality: number,
-): Promise<{ delayMs: number; subchunks: Uint8Array }[]> {
-  const encoded: { delayMs: number; subchunks: Uint8Array }[] = [];
+): Promise<{
+  delayMs: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  subchunks: Uint8Array;
+}[]> {
+  const encoded: {
+    delayMs: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    subchunks: Uint8Array;
+  }[] = [];
+
   for (let offset = 0; offset < frames.length; offset += ENCODE_BATCH_SIZE) {
     const slice = frames.slice(offset, offset + ENCODE_BATCH_SIZE);
     const batch = await Promise.all(
@@ -158,6 +350,10 @@ async function encodeFramesInBatches(
         const webp = await canvasToWebpBuffer(frame.canvas, quality);
         return {
           delayMs: frame.delayMs,
+          x: frame.x,
+          y: frame.y,
+          width: frame.width,
+          height: frame.height,
           subchunks: extractFrameSubchunks(webp),
         };
       }),
@@ -168,9 +364,16 @@ async function encodeFramesInBatches(
 }
 
 function assembleAnimatedWebp(
-  encodedFrames: readonly { delayMs: number; subchunks: Uint8Array }[],
-  width: number,
-  height: number,
+  encodedFrames: readonly {
+    delayMs: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    subchunks: Uint8Array;
+  }[],
+  canvasWidth: number,
+  canvasHeight: number,
 ): Uint8Array {
   let totalAnmfLength = 0;
   const anmfChunks: Uint8Array[] = [];
@@ -184,13 +387,19 @@ function assembleAnimatedWebp(
     writeString(anmf, 0, 'ANMF');
     writeUint32LE(anmf, 4, anmfPayloadSize);
 
-    writeUint24LE(anmf, 8, 0);
-    writeUint24LE(anmf, 11, 0);
-    writeUint24LE(anmf, 14, width - 1);
-    writeUint24LE(anmf, 17, height - 1);
-    writeUint24LE(anmf, 20, clamp(Math.round(frame.delayMs), MIN_WHATSAPP_FRAME_DELAY_MS, 16777215));
+    // Spec WebP ANMF: Frame X e Frame Y são armazenados divididos por 2
+    writeUint24LE(anmf, 8, frame.x >> 1);
+    writeUint24LE(anmf, 11, frame.y >> 1);
+    writeUint24LE(anmf, 14, frame.width - 1);
+    writeUint24LE(anmf, 17, frame.height - 1);
+    writeUint24LE(
+      anmf,
+      20,
+      clamp(Math.round(frame.delayMs), MIN_WHATSAPP_FRAME_DELAY_MS, 16777215),
+    );
 
-    anmf[23] = 0x03;
+    // 0x02 = blending=1 (sobrescrever retângulo exato) + disposal=0 (manter canvas para próximo delta)
+    anmf[23] = 0x02;
     anmf.set(frame.subchunks, 24);
     if (anmfPadding > 0) {
       anmf[anmfTotalSize - 1] = 0;
@@ -211,12 +420,12 @@ function assembleAnimatedWebp(
 
   writeString(file, 12, 'VP8X');
   writeUint32LE(file, 16, 10);
-  file[20] = 0x12;
+  file[20] = 0x12; // Alpha + Animation
   file[21] = 0;
   file[22] = 0;
   file[23] = 0;
-  writeUint24LE(file, 24, width - 1);
-  writeUint24LE(file, 27, height - 1);
+  writeUint24LE(file, 24, canvasWidth - 1);
+  writeUint24LE(file, 27, canvasHeight - 1);
 
   writeString(file, 30, 'ANIM');
   writeUint32LE(file, 34, 6);
@@ -250,46 +459,57 @@ export async function encodeAnimatedWebp(
   }
 
   let activeFrames = frames.map((f) => ({ ...f }));
+  let prepared = prepareInterFrameDeltas(activeFrames, width, height);
   let candidate: Uint8Array | null = null;
 
-  // Fase 1: tenta manter TODOS os quadros reduzindo apenas a qualidade WebP
-  const startQuality = pickInitialQuality(activeFrames.length, maxBytes, options.initialQuality);
-  const qualityLadder = buildQualityLadder(startQuality);
+  try {
+    // Fase 1: tenta manter TODOS os quadros (já com dirty-rect inter-frame) ajustando qualidade
+    const startQuality = pickInitialQuality(prepared.length, maxBytes, options.initialQuality);
+    const qualityLadder = buildQualityLadder(startQuality);
 
-  for (const quality of qualityLadder) {
-    const encodedFrames = await encodeFramesInBatches(activeFrames, quality);
-    const file = assembleAnimatedWebp(encodedFrames, width, height);
-    candidate = file;
-    if (file.length <= maxBytes) {
-      break;
+    for (const quality of qualityLadder) {
+      const encodedFrames = await encodePreparedFramesInBatches(prepared, quality);
+      const file = assembleAnimatedWebp(encodedFrames, width, height);
+      candidate = file;
+      if (file.length <= maxBytes) {
+        break;
+      }
     }
+
+    // Fase 2 (fallback): reduz FPS gradualmente preservando duração exata + recalcula dirty-rects
+    let decimationPass = 0;
+    while (candidate && candidate.length > maxBytes && activeFrames.length > 10 && decimationPass < 4) {
+      decimationPass += 1;
+      const ratio = Math.min(0.84, Math.max(0.56, (maxBytes / candidate.length) * 0.92));
+      const nextCount = Math.max(8, Math.floor(activeFrames.length * ratio));
+      if (nextCount >= activeFrames.length) break;
+
+      activeFrames = downsampleFramesPreservingDuration(activeFrames, nextCount);
+      disposePreparedFrames(prepared);
+      prepared = prepareInterFrameDeltas(activeFrames, width, height);
+
+      const encodedFrames = await encodePreparedFramesInBatches(
+        prepared,
+        decimationPass <= 1 ? 0.16 : 0.12,
+      );
+      candidate = assembleAnimatedWebp(encodedFrames, width, height);
+    }
+
+    if (!candidate) {
+      throw new AppError('IMAGE_ENCODE_FAILED', 'Falha ao gerar arquivo WebP animado.');
+    }
+
+    const durationMs = prepared.reduce((sum, f) => sum + f.delayMs, 0);
+    const blob = new Blob([candidate as unknown as BlobPart], { type: 'image/webp' });
+
+    return {
+      blob,
+      uint8Array: candidate,
+      sizeBytes: candidate.length,
+      frameCount: prepared.length,
+      durationMs,
+    };
+  } finally {
+    disposePreparedFrames(prepared);
   }
-
-  // Fase 2 (fallback): se ainda passar de 500 KB, reduz FPS gradualmente preservando duração exata
-  let decimationPass = 0;
-  while (candidate && candidate.length > maxBytes && activeFrames.length > 10 && decimationPass < 4) {
-    decimationPass += 1;
-    const ratio = Math.min(0.82, Math.max(0.55, (maxBytes / candidate.length) * 0.92));
-    const nextCount = Math.max(8, Math.floor(activeFrames.length * ratio));
-    if (nextCount >= activeFrames.length) break;
-
-    activeFrames = downsampleFramesPreservingDuration(activeFrames, nextCount);
-    const encodedFrames = await encodeFramesInBatches(activeFrames, decimationPass <= 1 ? 0.16 : 0.12);
-    candidate = assembleAnimatedWebp(encodedFrames, width, height);
-  }
-
-  if (!candidate) {
-    throw new AppError('IMAGE_ENCODE_FAILED', 'Falha ao gerar arquivo WebP animado.');
-  }
-
-  const durationMs = activeFrames.reduce((sum, f) => sum + f.delayMs, 0);
-  const blob = new Blob([candidate as unknown as BlobPart], { type: 'image/webp' });
-
-  return {
-    blob,
-    uint8Array: candidate,
-    sizeBytes: candidate.length,
-    frameCount: activeFrames.length,
-    durationMs,
-  };
 }

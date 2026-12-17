@@ -8,17 +8,17 @@ import { AppError } from '@/shared/errors';
 import { renderCompositeFrame, type CompositeRenderOptions } from './renderComposite';
 
 const MIN_FRAMES = 4;
-const MAX_FRAMES_LONG = 120;
+const MAX_FRAMES_LONG = 130;
 const MIN_WHATSAPP_FRAME_DELAY_MS = 10; // WhatsApp exige >= 8ms por quadro
 const SAFE_MAX_DURATION_SEC = 9.95;
 
 /**
- * Escolhe o maior FPS possível conforme a duração do clipe para manter fluidez
- * máxima dentro do limite de 500 KB do WhatsApp:
- * - <= 3.0s → 20 FPS (até 60 quadros)
- * - <= 5.0s → 16 FPS (até 80 quadros)
- * - <= 7.5s → 14 FPS (até 105 quadros)
- * - <= 10.0s → 12 FPS (até 120 quadros)
+ * Com compressão inter-frame (dirty-rect + coalescência de quadros iguais),
+ * conseguimos extrair o máximo FPS dentro do limite de 500 KB do WhatsApp:
+ * - <= 2.5s → 24 FPS (até 60 quadros)
+ * - <= 4.5s → 18 FPS (até 81 quadros)
+ * - <= 7.0s → 15 FPS (até 105 quadros)
+ * - <= 10.0s → 13 FPS (até 130 quadros)
  */
 export function pickOptimalFpsForDuration(durationSec: number): {
   fps: number;
@@ -29,17 +29,17 @@ export function pickOptimalFpsForDuration(durationSec: number): {
   let fps: number;
   let intermediateVideoSize: number | null;
 
-  if (safe <= 3.0) {
-    fps = 20;
+  if (safe <= 2.5) {
+    fps = 24;
     intermediateVideoSize = null; // 512x512 nativo
-  } else if (safe <= 5.0) {
-    fps = 16;
-    intermediateVideoSize = 400;
-  } else if (safe <= 7.5) {
-    fps = 14;
-    intermediateVideoSize = 352;
+  } else if (safe <= 4.5) {
+    fps = 18;
+    intermediateVideoSize = 420;
+  } else if (safe <= 7.0) {
+    fps = 15;
+    intermediateVideoSize = 360;
   } else {
-    fps = 12;
+    fps = 13;
     intermediateVideoSize = 320;
   }
 
